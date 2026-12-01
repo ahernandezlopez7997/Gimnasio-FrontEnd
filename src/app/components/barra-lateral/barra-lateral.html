@@ -1,0 +1,13 @@
+<aside class="sidebar">
+  <a class="brand" routerLink="/app/inicio">
+    <span class="brand-mark">F</span>
+    <span>FITZONE</span>
+  </a>
+
+  <p class="menu-caption">MENÚ PRINCIPAL</p>
+  <nav aria-label="Navegación principal">
+    @for (enlace of enlaces; track enlace.ruta) {
+      <a mat-button [routerLink]="enlace.ruta" routerLinkActive="active-link">{{ enlace.nombre }}</a>
+    }
+  </nav>
+</aside>

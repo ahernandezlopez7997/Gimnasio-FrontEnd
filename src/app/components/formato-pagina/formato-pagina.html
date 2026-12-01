@@ -1,0 +1,10 @@
+<div class="workspace">
+  <app-barra-lateral [enlaces]="enlaces" />
+  <main class="main-area">
+    <app-barra-superior [usuario]="usuario" (cerrarSesion)="cerrarSesion()" />
+    <section class="page-content">
+      <router-outlet />
+      <app-pie-pagina />
+    </section>
+  </main>
+</div>

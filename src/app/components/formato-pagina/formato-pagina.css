@@ -1,0 +1,9 @@
+:host { display: block; min-height: 100vh; }
+.workspace { min-height: 100vh; display: grid; grid-template-columns: 245px minmax(0, 1fr); background: #f5f7fb; }
+.main-area { min-width: 0; }
+.page-content { width: min(100%, 1400px); margin: 0 auto; padding: 28px; }
+
+@media (max-width: 760px) {
+  .workspace { display: block; }
+  .page-content { padding: 20px 14px; }
+}

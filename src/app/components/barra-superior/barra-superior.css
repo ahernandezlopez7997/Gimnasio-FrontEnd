@@ -1,0 +1,19 @@
+.topbar {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 28px;
+  border-bottom: 1px solid #e6eaf1;
+  background: white;
+  color: #52617a;
+  font-size: 13px;
+}
+
+.mobile-brand { display: none; margin-right: auto; color: #172746; font-weight: 800; }
+
+@media (max-width: 760px) {
+  .topbar { min-height: 56px; padding: 0 14px; }
+  .mobile-brand { display: block; }
+}

@@ -1,12 +1,8 @@
-@if (showingLogin()) {
-  <!-- El botón de acceso muestra el componente de login sin salir de la página pública. -->
-  <app-login />
-} @else {
-  <main class="public-home">
+<main class="public-home">
     <!-- Cabecera pública: marca y acceso al formulario. -->
     <header class="public-header">
       <a class="brand" href="/" aria-label="FitZone, inicio"><span class="brand-mark">F</span><span>FITZONE</span></a>
-      <button class="public-login" type="button" (click)="showingLogin.set(true)">Iniciar sesión</button>
+      <a class="public-login" routerLink="/login">Iniciar sesión</a>
     </header>
 
     <!-- Introducción de FitZone. -->
@@ -18,7 +14,8 @@
 
     <!-- Planes y actividades se cargan desde los GET públicos del backend. -->
     <!-- El error se muestra si falla la petición a los endpoints públicos. -->
-    @if (error()) { <p class="public-error" role="status">{{ error() }}</p> }
+    @if (error()) { <p class="public-error" role="alert">{{ error() }}</p> }
+    @if (loading()) { <p role="status">Cargando información del gimnasio…</p> }
 
     <section class="public-section" aria-labelledby="plans-heading">
       <div class="public-heading"><div><p class="eyebrow">MEMBRESÍAS</p><h2 id="plans-heading">Nuestros planes</h2></div></div>
@@ -45,6 +42,5 @@
         }
       </div>
     </section>
-    <footer class="public-footer">FITZONE · Entrena, mejora, repite.</footer>
+    <app-pie-pagina />
   </main>
-}
