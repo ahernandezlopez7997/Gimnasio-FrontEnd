@@ -1,16 +1,50 @@
-<main class="public-home">
-  <header class="public-header">
-    <a class="brand" href="/" aria-label="Fortis, inicio">
-      <span class="brand-mark" aria-hidden="true">⌁</span><span>FORTIS</span>
-    </a>
-  </header>
+@if (showingLogin()) {
+  <!-- El botón de acceso muestra el componente de login sin salir de la página pública. -->
+  <app-login />
+} @else {
+  <main class="public-home">
+    <!-- Cabecera pública: marca y acceso al formulario. -->
+    <header class="public-header">
+      <a class="brand" href="/" aria-label="FitZone, inicio"><span class="brand-mark">F</span><span>FITZONE</span></a>
+      <button class="public-login" type="button" (click)="showingLogin.set(true)">Iniciar sesión</button>
+    </header>
 
-  <section class="public-hero">
-    <p class="eyebrow">Entrena a tu manera</p>
-    <h1>Tu próximo objetivo empieza aquí.</h1>
-    <p>Descubre nuestros planes y encuentra una actividad para hoy.</p>
-  </section>
-  <footer class="public-footer">FORTIS · Entrena, mejora, repite.</footer>
-<!--  Aqui hay que poner un boton para el login-->
-<!--  <app-login/>-->
-</main>
+    <!-- Introducción de FitZone. -->
+    <section class="public-hero">
+      <p class="eyebrow">Entrena a tu manera</p>
+      <h1>Tu próximo objetivo empieza aquí.</h1>
+      <p>Descubre nuestros planes y encuentra una actividad para hoy.</p>
+    </section>
+
+    <!-- Planes y actividades se cargan desde los GET públicos del backend. -->
+    <!-- El error se muestra si falla la petición a los endpoints públicos. -->
+    @if (error()) { <p class="public-error" role="status">{{ error() }}</p> }
+
+    <section class="public-section" aria-labelledby="plans-heading">
+      <div class="public-heading"><div><p class="eyebrow">MEMBRESÍAS</p><h2 id="plans-heading">Nuestros planes</h2></div></div>
+      <div class="public-cards">
+        @for (plan of plans(); track $index) {
+          <article class="public-card"><h3>{{ plan.nombre }}</h3><strong>{{ plan.precio | currency:'EUR':'symbol':'1.2-2':'es-ES' }}<small>/mes</small></strong></article>
+        } @empty {
+          <p class="empty-state">No hay planes disponibles ahora mismo.</p>
+        }
+      </div>
+    </section>
+
+    <section class="public-section" aria-labelledby="activities-heading">
+      <div class="public-heading"><div><p class="eyebrow">AGENDA</p><h2 id="activities-heading">Actividades disponibles</h2></div></div>
+      <div class="public-cards">
+        @for (activity of activities(); track activity.id) {
+          <article class="public-card">
+            <h3>{{ activity.nombre }}</h3>
+            <p>{{ activity.fechaHora | date:'EEEE d MMMM, HH:mm':'':'es-ES' }}</p>
+            <span>{{ activity.plazasLibres }} plazas libres · Sala {{ activity.sala }}</span>
+          </article>
+        } @empty {
+          <p class="empty-state">No hay actividades disponibles ahora mismo.</p>
+        }
+      </div>
+    </section>
+    <footer class="public-footer">FITZONE · Entrena, mejora, repite.</footer>
+  </main>
+}

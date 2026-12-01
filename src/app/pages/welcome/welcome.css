@@ -1,0 +1,134 @@
+/* Estilos de la portada pública: cabecera, presentación y tarjetas de planes/clases. */
+.public-home {
+  min-height: 100vh;
+  padding: 0 clamp(20px, 7vw, 104px);
+  color: #172746;
+  background: #f5f7fb;
+}
+
+.public-header {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e6eaf1;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #172746;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  color: #fff;
+  background: #264b89;
+}
+
+.public-login,
+.return-button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #2857a4;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.public-hero {
+  padding: clamp(55px, 9vw, 110px) 0 55px;
+}
+
+.public-hero .eyebrow,
+.public-heading .eyebrow {
+  margin: 0 0 10px;
+  color: #4069ad;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.public-hero h1 {
+  max-width: 720px;
+  margin: 0;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(38px, 6vw, 68px);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.public-hero > p:last-child {
+  color: #65728a;
+  font-size: 17px;
+}
+
+.public-section {
+  margin: 0 0 48px;
+}
+
+.public-heading h2 {
+  margin: 0 0 18px;
+  font-family: Manrope, sans-serif;
+  font-size: 26px;
+}
+
+.public-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.public-card {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #e6eaf1;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.public-card h3,
+.public-card p {
+  margin: 0;
+}
+
+.public-card strong {
+  color: #2857a4;
+  font-size: 24px;
+}
+
+.public-card strong small {
+  color: #65728a;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.public-card span,
+.public-card p,
+.empty-state,
+.public-error {
+  color: #65728a;
+  font-size: 13px;
+}
+
+.public-error {
+  color: #b42318;
+}
+
+.public-footer {
+  padding: 24px 0;
+  border-top: 1px solid #e6eaf1;
+  color: #65728a;
+  font-size: 12px;
+}
