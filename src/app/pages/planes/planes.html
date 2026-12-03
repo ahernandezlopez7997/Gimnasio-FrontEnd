@@ -1,1 +1,12 @@
-<p>planes works!</p>
+<header class="page-heading"><p class="eyebrow">MEMBRESÍAS</p><h1>Planes y precios</h1></header>
+@if (loading()) { <p role="status">Cargando planes…</p> }
+@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
+<div class="plan-grid">
+  @for (plan of plans(); track plan.id ?? plan.nombre) {
+    <mat-card><mat-card-header><mat-card-title>{{ plan.nombre }}</mat-card-title></mat-card-header>
+      <mat-card-content><p class="price">{{ plan.precio | currency:'EUR':'symbol':'1.2-2':'es-ES' }}<small> / mes</small></p></mat-card-content>
+    </mat-card>
+  } @empty {
+    @if (!loading()) { <p>No hay planes disponibles.</p> }
+  }
+</div>

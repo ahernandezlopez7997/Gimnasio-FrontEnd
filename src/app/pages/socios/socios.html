@@ -1,1 +1,130 @@
-<p>socios works!</p>
+<header class="page-heading">
+  <h1>Socios</h1>
+  <p>Busca y consulta los socios del gimnasio.</p>
+</header>
+
+<mat-card class="socios-filtros">
+  <mat-card-content>
+    <div class="filtros-heading">
+      <h2>Filtros de búsqueda</h2>
+      <p>Busca por DNI o nombre, o utiliza criterios adicionales.</p>
+    </div>
+    <form class="socios-filtros-form" (submit)="$event.preventDefault(); aplicarFiltros()">
+      <div class="busqueda-principal">
+        <mat-form-field appearance="outline">
+          <mat-label>DNI</mat-label>
+          <input matInput [value]="filtroDni()" (input)="actualizarFiltro('filtroDni', $event)">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput [value]="filtroNombre()" (input)="actualizarFiltro('filtroNombre', $event)">
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" class="boton-buscar" type="submit">
+          Buscar socios
+        </button>
+        <button mat-stroked-button class="boton-reiniciar" type="button" (click)="reiniciarFiltros()">
+          Limpiar filtros
+        </button>
+      </div>
+
+      <details class="filtros-adicionales">
+        <summary>Más filtros <span>Plan, fecha de alta y estado</span></summary>
+        <div class="filtros-adicionales-campos">
+          <mat-form-field appearance="outline">
+            <mat-label>Plan</mat-label>
+            <input matInput type="number" [value]="filtroIdPlan()" (input)="actualizarFiltro('filtroIdPlan', $event)">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha de alta</mat-label>
+            <input
+              matInput
+              [matDatepicker]="selectorFechaAlta"
+              [value]="filtroFechaAlta()"
+              (dateChange)="actualizarFechaAlta($event)"
+            >
+            <mat-datepicker-toggle matIconSuffix [for]="selectorFechaAlta" />
+            <mat-datepicker #selectorFechaAlta />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Estado</mat-label>
+            <mat-select [value]="filtroEstado()" (selectionChange)="filtroEstado.set($event.value)">
+              <mat-option value="">Todos</mat-option>
+              <mat-option value="true">Activo</mat-option>
+              <mat-option value="false">Inactivo</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </details>
+    </form>
+  </mat-card-content>
+</mat-card>
+
+@if (loading()) {
+  <p role="status">Cargando socios…</p>
+}
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+
+@if (miembros(); as pagina) {
+  <section class="socios-resultados">
+    <div class="resultados-heading">
+      <h2>Listado de socios</h2>
+      <p>{{ pagina.totalElements }} resultados</p>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Nombre y apellidos</th>
+            <th>Teléfono</th>
+            <th>Matrícula</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (socio of pagina.content; track $index) {
+            <tr>
+              <td>{{ socio['dni'] }}</td>
+              <td>{{ nombreCompleto(socio) }}</td>
+              <td>{{ socio['telefono'] }}</td>
+              <td>{{ socio['matricula'] }}</td>
+              <td>
+                <span
+                  class="estado-socio"
+                  [class.activo]="socio['estado']"
+                  [class.inactivo]="!socio['estado']"
+                >
+                  {{ socio['estado'] ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No se encontraron socios.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="paginacion">
+      <button mat-button type="button" [disabled]="page() === 0" (click)="cambiarPagina(-1)">
+        Anterior
+      </button>
+      <span>Página {{ pagina.number + 1 }} de {{ pagina.totalPages }}</span>
+      <button mat-button type="button"
+              [disabled]="pagina.number + 1 >= pagina.totalPages"
+              (click)="cambiarPagina(1)">
+        Siguiente
+      </button>
+    </div>
+  </section>
+}
