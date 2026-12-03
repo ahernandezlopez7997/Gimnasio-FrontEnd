@@ -25,7 +25,7 @@ export const routes: Routes = [
       },
       {
         path: 'socios',
-        loadComponent: () => import('./pages/registro/registro').then((m) => m.Registro),
+        loadComponent: () => import('./pages/socios/socios').then((m) => m.Socios),
         data: { roles: staffRoles },
       },
       {
@@ -49,14 +49,19 @@ export const routes: Routes = [
         data: { public: true },
       },
       {
-        path: 'mi-cuenta',
-        loadComponent: () => import('./pages/mi-cuenta/mi-cuenta').then((m) => m.MiCuenta),
+        path: 'perfil',
+        loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil),
         data: { roles: memberRoles },
       },
       {
         path: 'informes',
         loadComponent: () => import('./pages/monitores/monitores').then((m) => m.Monitores),
         data: { roles: adminRoles },
+      },
+      {
+        path: 'registro',
+        loadComponent: () => import('./pages/registro/registro').then((m) => m.Registro),
+        data: { roles: staffRoles},
       },
       { path: '**', redirectTo: 'inicio' },
     ],

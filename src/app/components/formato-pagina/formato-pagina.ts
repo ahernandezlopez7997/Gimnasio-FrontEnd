@@ -17,7 +17,8 @@ const opcionesMenu: OpcionMenu[] = [
   { nombre: 'Cuotas', ruta: '/app/cuotas', roles: ['ADMIN', 'RECEPCION'] },
   { nombre: 'Actividades', ruta: '/app/actividades', roles: ['ADMIN', 'RECEPCION', 'SOCIO'] },
   { nombre: 'Planes', ruta: '/app/planes', roles: ['ADMIN', 'RECEPCION', 'SOCIO'] },
-  { nombre: 'Mi cuenta', ruta: '/app/mi-cuenta', roles: ['SOCIO'] },
+  { nombre: 'Perfil', ruta: '/app/perfil', roles: ['SOCIO'] },
+  { nombre: 'Registro', ruta: '/app/registro', roles: ['ADMIN', 'RECEPCION'] },
   { nombre: 'Informes', ruta: '/app/informes', roles: ['ADMIN'] },
 ];
 

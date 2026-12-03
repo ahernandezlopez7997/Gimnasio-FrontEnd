@@ -1,50 +1,57 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { JsonPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
+import { UserRole } from '../../models/user-role';
+import { AuthenticatedUser, AuthService } from '../../services/auth.service';
+import { GymApiService } from '../../services/gym-api.service';
 
 @Component({
   selector: 'app-home',
-  styleUrl: './home.css',
+  imports: [JsonPipe, RouterLink, MatButtonModule, MatCardModule],
   templateUrl: './home.html',
+  styleUrl: './home.css',
 })
-export class Home {
-  readonly role = input('Socio');
-  readonly logout = output<void>();
-  protected readonly activePage = signal('Inicio');
-  protected readonly today = new Intl.DateTimeFormat('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date());
-  protected readonly navigation = computed(() => {
-    const pagesByRole: Record<string, { label: string; icon: string }[]> = {
-      Socio: [
-        { label: 'Inicio', icon: '⌂' },
-        { label: 'Mis clases', icon: '▣' },
-        { label: 'Horario', icon: '◷' },
-        { label: 'Asistencia', icon: '✓' },
-        { label: 'Pagos', icon: '▱' },
-      ],
-      Reception: [
-        { label: 'Inicio', icon: '⌂' },
-        { label: 'Accesos', icon: '↪' },
-        { label: 'Socios', icon: '♙' },
-        { label: 'Actividades', icon: '▣' },
-        { label: 'Planes', icon: '▤' },
-      ],
-      Admin: [
-        { label: 'Inicio', icon: '⌂' },
-        { label: 'Accesos', icon: '↪' },
-        { label: 'Actividades', icon: '▣' },
-        { label: 'Cuotas', icon: '€' },
-        { label: 'Monitores', icon: '♙' },
-      ],
-    };
+export class Home implements OnInit, OnDestroy {
+  readonly user: AuthenticatedUser | null;
+  readonly role = signal<UserRole>('SOCIO');
+  readonly aforo = signal<Record<string, unknown> | null>(null);
+  readonly loading = signal(false);
+  readonly error = signal('');
 
-    const roleKey = this.role() === 'Recepción' ? 'Reception' : this.role();
-    return pagesByRole[roleKey] ?? pagesByRole['Socio'];
-  });
+  private aforoTimer?: Subscription;
 
-  protected selectPage(page: string): void {
-    this.activePage.set(page);
+  constructor(private readonly api: GymApiService, private readonly auth: AuthService) {
+    this.user = this.auth.currentUser();
+    this.role.set(this.user?.role ?? 'SOCIO');
+  }
+
+  ngOnInit(): void {
+    if (this.role() === 'SOCIO') return;
+
+    this.loadAforo();
+    this.aforoTimer = interval(30_000).subscribe(() => this.loadAforo());
+  }
+
+  ngOnDestroy(): void {
+    this.aforoTimer?.unsubscribe();
+  }
+
+  private loadAforo(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getAforo().subscribe({
+      next: (result) => this.aforo.set(result),
+      error: (error: unknown) => {
+        this.error.set(error instanceof HttpErrorResponse
+          ? `No se pudo consultar el aforo (${error.status}).`
+          : 'No se pudo consultar el aforo.');
+        this.loading.set(false);
+      },
+      complete: () => this.loading.set(false),
+    });
   }
 }

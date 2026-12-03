@@ -1,0 +1,26 @@
+{
+  "/usuarios/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/socios/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/planes/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/actividades/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/cuotas/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  },
+  "/accesos/**": {
+    "target": "http://localhost:8080",
+    "secure": false
+  }
+}
