@@ -1,5 +1,50 @@
-<p>registro works!</p>
-<p>
-  Este registro lo debe realizar o el administrador
-  o el recepcionista.
-</p>
+<header class="page-heading"><div><p class="eyebrow">GESTIÓN</p><h1>Socios</h1><p>Busca, consulta y administra socios del gimnasio.</p></div></header>
+@if (loading()) { <p role="status">Cargando…</p> }
+@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
+@if (success()) { <p class="api-success" role="status">{{ success() }}</p> }
+
+<mat-card>
+  <mat-card-header><mat-card-title>Listado de socios</mat-card-title></mat-card-header>
+  <mat-card-content>
+    <form class="filter-form" (submit)="$event.preventDefault(); page.set(0); loadMembers()">
+      <mat-form-field appearance="outline"><mat-label>Filtrar por DNI</mat-label><input matInput [value]="dniFilter()" (input)="updateText('dniFilter', $event)"></mat-form-field>
+      <button mat-flat-button color="primary" type="submit">Buscar</button>
+    </form>
+    @if (members(); as pageData) {
+      <p>{{ pageData.totalElements }} socios · Página {{ pageData.number + 1 }} de {{ pageData.totalPages }}</p>
+      <pre>{{ pageData.content | json }}</pre>
+      <div class="pagination">
+        <button mat-button type="button" [disabled]="page() === 0" (click)="changePage(-1)">Anterior</button>
+        <button mat-button type="button" [disabled]="page() + 1 >= pageData.totalPages" (click)="changePage(1)">Siguiente</button>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>
+
+<div class="forms-grid">
+  <mat-card>
+    <mat-card-header><mat-card-title>Dar de alta un socio</mat-card-title><mat-card-subtitle>El cuerpo debe respetar el DTO del backend.</mat-card-subtitle></mat-card-header>
+    <mat-card-content><mat-form-field appearance="outline" class="full-width"><mat-label>Datos del socio (JSON)</mat-label><textarea matInput rows="13" [value]="createBody()" (input)="updateText('createBody', $event)"></textarea></mat-form-field></mat-card-content>
+    <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="createMember()">Crear socio</button></mat-card-actions>
+  </mat-card>
+  <mat-card>
+    <mat-card-header><mat-card-title>Modificar socio</mat-card-title></mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline"><mat-label>Identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)"></mat-form-field>
+      <mat-form-field appearance="outline" class="full-width"><mat-label>Datos a actualizar (JSON)</mat-label><textarea matInput rows="7" [value]="updateBody()" (input)="updateText('updateBody', $event)"></textarea></mat-form-field>
+    </mat-card-content>
+    <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="updateMember()">Guardar cambios</button></mat-card-actions>
+  </mat-card>
+  @if (role === 'ADMIN') {
+    <mat-card>
+      <mat-card-header><mat-card-title>Estado del socio</mat-card-title><mat-card-subtitle>Solo administración puede activar o desactivar socios.</mat-card-subtitle></mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline"><mat-label>Identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Nuevo estado</mat-label><mat-select [value]="state()" (selectionChange)="state.set($event.value)"><mat-option [value]="true">Activo</mat-option><mat-option [value]="false">Inactivo</mat-option></mat-select></mat-form-field>
+      </mat-card-content>
+      <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="changeMemberState()">Actualizar estado</button></mat-card-actions>
+    </mat-card>
+  }
+</div>
+
+@if (result() !== null) { <mat-card class="result-card"><mat-card-header><mat-card-title>Último resultado</mat-card-title></mat-card-header><mat-card-content><pre>{{ result() | json }}</pre></mat-card-content></mat-card> }

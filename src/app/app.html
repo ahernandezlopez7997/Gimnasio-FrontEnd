@@ -1,6 +1,1 @@
-@if (currentRole(); as role) {
-  <app-home [role]="role" (logout)="closeSession()" />
-} @else {
-  <app-welcome/>
-<!--  <app-login (demoLogin)="openDemo($event)" />-->
-}
+<router-outlet />
