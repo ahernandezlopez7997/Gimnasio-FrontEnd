@@ -1,1 +1,21 @@
-<p>actividades works!</p>
+<header class="page-heading"><div><p class="eyebrow">FITZONE</p><h1>Actividades</h1><p>Consulta las clases disponibles y sus plazas libres.</p></div>
+  <button mat-stroked-button type="button" (click)="loadActivities()">Actualizar</button>
+</header>
+
+@if (loading()) { <p role="status">Cargando actividades…</p> }
+@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
+@if (success()) { <p class="api-success" role="status">{{ success() }}</p> }
+@if (role === 'SOCIO') {
+  <mat-form-field appearance="outline"><mat-label>Tu identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="setMemberId($event)"></mat-form-field>
+}
+<div class="activity-grid">
+  @for (activity of activities(); track activity.id) {
+    <mat-card>
+      <mat-card-header><mat-card-title>{{ activity.nombre }}</mat-card-title><mat-card-subtitle>{{ activity.fechaHora | date:'EEEE d MMMM, HH:mm':'':'es-ES' }}</mat-card-subtitle></mat-card-header>
+      <mat-card-content><p>Sala {{ activity.sala }} · {{ activity.plazasLibres }} plazas libres</p></mat-card-content>
+      @if (role === 'SOCIO') { <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="reserve(activity)">Reservar plaza</button></mat-card-actions> }
+    </mat-card>
+  } @empty {
+    @if (!loading()) { <p>No hay actividades disponibles.</p> }
+  }
+</div>

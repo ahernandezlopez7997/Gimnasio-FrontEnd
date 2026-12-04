@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
 import { UserRole } from '../../models/user-role';
+import { MatButtonToggle } from '@angular/material/button-toggle';
 
 @Component({
   imports: [
@@ -17,6 +18,7 @@ import { UserRole } from '../../models/user-role';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatButtonToggle,
   ],
   selector: 'app-cuotas',
   styleUrl: './cuotas.css',
@@ -33,7 +35,10 @@ export class Cuotas {
   readonly error = signal('');
   readonly success = signal('');
 
-  constructor(private readonly api: GymApiService, auth: AuthService) {
+  constructor(
+    private readonly api: GymApiService,
+    auth: AuthService,
+  ) {
     this.role = auth.currentUser()?.role;
   }
 

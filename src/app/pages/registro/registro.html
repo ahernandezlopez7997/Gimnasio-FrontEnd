@@ -1,25 +1,7 @@
-<header class="page-heading"><div><p class="eyebrow">GESTIÓN</p><h1>Socios</h1><p>Busca, consulta y administra socios del gimnasio.</p></div></header>
+<header class="page-heading"><div><p class="eyebrow">REGISTRO</p><h1>Alta de socio</h1><p>Realiza elregistro a los nuevos socios del gimnasio.</p></div></header>
 @if (loading()) { <p role="status">Cargando…</p> }
 @if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
 @if (success()) { <p class="api-success" role="status">{{ success() }}</p> }
-
-<mat-card>
-  <mat-card-header><mat-card-title>Listado de socios</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <form class="filter-form" (submit)="$event.preventDefault(); page.set(0); loadMembers()">
-      <mat-form-field appearance="outline"><mat-label>Filtrar por DNI</mat-label><input matInput [value]="dniFilter()" (input)="updateText('dniFilter', $event)"></mat-form-field>
-      <button mat-flat-button color="primary" type="submit">Buscar</button>
-    </form>
-    @if (members(); as pageData) {
-      <p>{{ pageData.totalElements }} socios · Página {{ pageData.number + 1 }} de {{ pageData.totalPages }}</p>
-      <pre>{{ pageData.content | json }}</pre>
-      <div class="pagination">
-        <button mat-button type="button" [disabled]="page() === 0" (click)="changePage(-1)">Anterior</button>
-        <button mat-button type="button" [disabled]="page() + 1 >= pageData.totalPages" (click)="changePage(1)">Siguiente</button>
-      </div>
-    }
-  </mat-card-content>
-</mat-card>
 
 <div class="forms-grid">
   <mat-card>

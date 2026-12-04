@@ -1,0 +1,7 @@
+<header class="page-heading"><p class="eyebrow">ÁREA DE SOCIO</p><h1>Perfil</h1><p>Consulta tu ficha y el historial de cuotas. El servidor comprueba que los datos son tuyos.</p></header>
+@if (loading()) { <p role="status">Cargando…</p> }
+@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
+<mat-form-field appearance="outline"><mat-label>Tu identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="setMemberId($event)"></mat-form-field>
+<div class="actions"><button mat-flat-button color="primary" type="button" (click)="load('profile')">Ver mi ficha</button><button mat-stroked-button type="button" (click)="load('fees')">Ver mis cuotas</button></div>
+@if (profile(); as data) { <mat-card class="result-card"><mat-card-header><mat-card-title>Mi ficha</mat-card-title></mat-card-header><mat-card-content><pre>{{ data | json }}</pre></mat-card-content></mat-card> }
+@if (fees(); as data) { <mat-card class="result-card"><mat-card-header><mat-card-title>Historial de cuotas</mat-card-title></mat-card-header><mat-card-content><pre>{{ data | json }}</pre></mat-card-content></mat-card> }
