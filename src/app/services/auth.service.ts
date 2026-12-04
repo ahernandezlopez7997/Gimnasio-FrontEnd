@@ -1,7 +1,6 @@
 import { computed, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { UserRole } from '../models/user-role';
 
 interface LoginResponse {
@@ -40,7 +39,7 @@ export class AuthService {
   // El backend autentica email/contraseña y devuelve un JWT en la propiedad "token".
   login(email: string, password: string): Observable<void> {
     return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/usuarios/login`, { email, password })
+      .post<LoginResponse>('/usuarios/login', { email, password })
       .pipe(
         map((response) => this.userFromToken(response.token)),
         tap((user) => {

@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { JsonPipe } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -12,15 +11,29 @@ import { AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
 import { UserRole } from '../../models/user-role';
 
+interface CreateMemberForm {
+  dni: string;
+  telefono: string;
+  matricula: string;
+  estado: boolean;
+  nombre: string;
+  apellidos: string;
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  idPlan: string;
+}
+
+interface UpdateMemberForm {
+  email: string;
+  telefono: string;
+  matricula: string;
+  idPlan: string;
+}
+
 @Component({
-  imports: [
-    JsonPipe,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-  ],
+  imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   selector: 'app-registro',
   styleUrl: './registro.css',
   templateUrl: './registro.html',
@@ -33,36 +46,33 @@ export class Registro implements OnInit {
   readonly page = signal(0);
   readonly pageSize = 10;
   readonly members = signal<Paginado<Record<string, unknown>> | null>(null);
-  readonly result = signal<unknown>(null);
-  readonly createBody = signal(
-    JSON.stringify(
-      {
-        dni: '',
-        telefono: 600000000,
-        matricula: '',
-        estado: true,
-        usuario: {
-          nombre: '',
-          apellidos: '',
-          username: '',
-          email: '',
-          password: '',
-          confirmPassword: '',
-        },
-        idPlan: 1,
-      },
-      null,
-      2,
-    ),
-  );
-  readonly updateBody = signal(
-    JSON.stringify({ email: '', telefono: 600000000, matricula: '', idPlan: 1 }, null, 2),
-  );
+  readonly createForm = signal<CreateMemberForm>({
+    dni: '',
+    telefono: '',
+    matricula: '',
+    estado: true,
+    nombre: '',
+    apellidos: '',
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    idPlan: '',
+  });
+  readonly updateForm = signal<UpdateMemberForm>({
+    email: '',
+    telefono: '',
+    matricula: '',
+    idPlan: '',
+  });
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
 
-  constructor(private readonly api: GymApiService, auth: AuthService) {
+  constructor(
+    private readonly api: GymApiService,
+    auth: AuthService,
+  ) {
     this.role = auth.currentUser()?.role;
   }
 
@@ -70,8 +80,22 @@ export class Registro implements OnInit {
     this.loadMembers();
   }
 
-  updateText(field: 'dniFilter' | 'memberId' | 'createBody' | 'updateBody', event: Event): void {
+  updateText(field: 'dniFilter' | 'memberId', event: Event): void {
     this[field].set((event.target as HTMLInputElement | HTMLTextAreaElement).value);
+  }
+
+  updateCreateForm(field: keyof CreateMemberForm, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.createForm.update((form) => ({ ...form, [field]: value }));
+  }
+
+  updateCreateState(state: boolean): void {
+    this.createForm.update((form) => ({ ...form, estado: state }));
+  }
+
+  updateUpdateForm(field: keyof UpdateMemberForm, event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.updateForm.update((form) => ({ ...form, [field]: value }));
   }
 
   loadMembers(): void {
@@ -96,21 +120,44 @@ export class Registro implements OnInit {
   }
 
   createMember(): void {
-    this.sendJson(
-      this.createBody(),
-      (body) => this.api.crearSocio(body),
-      'Socio creado correctamente.',
-    );
+    const form = this.createForm();
+    if (form.password !== form.confirmPassword) {
+      this.error.set('Las contraseñas no coinciden.');
+      return;
+    }
+    const body = {
+      dni: form.dni.trim(),
+      telefono: Number(form.telefono),
+      matricula: form.matricula.trim(),
+      estado: form.estado,
+      usuario: {
+        nombre: form.nombre.trim(),
+        apellidos: form.apellidos.trim(),
+        username: form.username.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        confirmPassword: form.confirmPassword,
+      },
+      idPlan: Number(form.idPlan),
+    };
+    this.runAction(this.api.crearSocio(body), 'Socio creado correctamente.');
   }
 
   updateMember(): void {
     const id = this.validMemberId();
     if (id === null) return;
-    this.sendJson(
-      this.updateBody(),
-      (body) => this.api.modificarSocio(id, body),
-      'Socio actualizado correctamente.',
-    );
+    const form = this.updateForm();
+    const body = {
+      ...(form.email.trim() ? { email: form.email.trim() } : {}),
+      ...(form.telefono.trim() ? { telefono: Number(form.telefono) } : {}),
+      ...(form.matricula.trim() ? { matricula: form.matricula.trim() } : {}),
+      ...(form.idPlan.trim() ? { idPlan: Number(form.idPlan) } : {}),
+    };
+    if (Object.keys(body).length === 0) {
+      this.error.set('Introduce al menos un dato para actualizar.');
+      return;
+    }
+    this.runAction(this.api.modificarSocio(id, body), 'Socio actualizado correctamente.');
   }
 
   changeMemberState(): void {
@@ -126,29 +173,12 @@ export class Registro implements OnInit {
     return null;
   }
 
-  private sendJson(
-    json: string,
-    request: (body: unknown) => Observable<unknown>,
-    message: string,
-  ): void {
-    try {
-      this.runAction(request(JSON.parse(json) as unknown), message);
-    } catch (error: unknown) {
-      this.error.set(
-        error instanceof SyntaxError
-          ? 'El JSON no tiene un formato válido.'
-          : 'No se pudo preparar la petición.',
-      );
-    }
-  }
-
   private runAction(request: Observable<unknown>, message: string): void {
     this.loading.set(true);
     this.error.set('');
     this.success.set('');
     request.subscribe({
-      next: (result) => {
-        this.result.set(result ?? { mensaje: message });
+      next: () => {
         this.success.set(message);
       },
       error: (error: unknown) => this.fail(error),

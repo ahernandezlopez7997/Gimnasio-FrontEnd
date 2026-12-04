@@ -1,0 +1,38 @@
+.member-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.member-form h3 {
+  margin: 8px 0 0;
+  color: #172746;
+  font-size: 14px;
+}
+
+.form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+
+.member-form mat-form-field,
+mat-card-content > mat-form-field {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .form-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

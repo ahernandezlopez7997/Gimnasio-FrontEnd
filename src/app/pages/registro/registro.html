@@ -1,32 +1,162 @@
-<header class="page-heading"><div><p class="eyebrow">REGISTRO</p><h1>Alta de socio</h1><p>Realiza elregistro a los nuevos socios del gimnasio.</p></div></header>
-@if (loading()) { <p role="status">Cargando…</p> }
-@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
-@if (success()) { <p class="api-success" role="status">{{ success() }}</p> }
+<header class="page-heading">
+  <div>
+    <p class="eyebrow">REGISTRO</p>
+    <h1>Alta de socio</h1>
+    <p>Registra nuevos socios del gimnasio.</p>
+  </div>
+</header>
+
+@if (loading()) {
+  <p role="status">Procesando solicitud…</p>
+}
+@if (error()) {
+  <p class="api-error" role="alert">{{ error() }}</p>
+}
+@if (success()) {
+  <p class="api-success" role="status">{{ success() }}</p>
+}
 
 <div class="forms-grid">
   <mat-card>
-    <mat-card-header><mat-card-title>Dar de alta un socio</mat-card-title><mat-card-subtitle>El cuerpo debe respetar el DTO del backend.</mat-card-subtitle></mat-card-header>
-    <mat-card-content><mat-form-field appearance="outline" class="full-width"><mat-label>Datos del socio (JSON)</mat-label><textarea matInput rows="13" [value]="createBody()" (input)="updateText('createBody', $event)"></textarea></mat-form-field></mat-card-content>
-    <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="createMember()">Crear socio</button></mat-card-actions>
-  </mat-card>
-  <mat-card>
-    <mat-card-header><mat-card-title>Modificar socio</mat-card-title></mat-card-header>
+    <mat-card-header>
+      <mat-card-title>Dar de alta un socio</mat-card-title>
+      <mat-card-subtitle>Completa los datos personales y de acceso.</mat-card-subtitle>
+    </mat-card-header>
     <mat-card-content>
-      <mat-form-field appearance="outline"><mat-label>Identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)"></mat-form-field>
-      <mat-form-field appearance="outline" class="full-width"><mat-label>Datos a actualizar (JSON)</mat-label><textarea matInput rows="7" [value]="updateBody()" (input)="updateText('updateBody', $event)"></textarea></mat-form-field>
+      <form class="member-form" (submit)="$event.preventDefault(); createMember()">
+        <h3>Datos personales</h3>
+        <div class="form-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>DNI</mat-label>
+            <input matInput required autocomplete="off" [value]="createForm().dni"
+                   (input)="updateCreateForm('dni', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input matInput required type="number" min="1" inputmode="numeric" [value]="createForm().telefono"
+                   (input)="updateCreateForm('telefono', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Matrícula</mat-label>
+            <input matInput [value]="createForm().matricula" (input)="updateCreateForm('matricula', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Plan (identificador)</mat-label>
+            <input matInput required type="number" min="1" [value]="createForm().idPlan"
+                   (input)="updateCreateForm('idPlan', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Estado inicial</mat-label>
+            <mat-select [value]="createForm().estado" (selectionChange)="updateCreateState($event.value)">
+              <mat-option [value]="true">Activo</mat-option>
+              <mat-option [value]="false">Inactivo</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <h3>Datos de la cuenta</h3>
+        <div class="form-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput required autocomplete="given-name" [value]="createForm().nombre"
+                   (input)="updateCreateForm('nombre', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Apellidos</mat-label>
+            <input matInput required autocomplete="family-name" [value]="createForm().apellidos"
+                   (input)="updateCreateForm('apellidos', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre de usuario</mat-label>
+            <input matInput required autocomplete="username" [value]="createForm().username"
+                   (input)="updateCreateForm('username', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Correo electrónico</mat-label>
+            <input matInput required type="email" autocomplete="email" [value]="createForm().email"
+                   (input)="updateCreateForm('email', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput required type="password" autocomplete="new-password" [value]="createForm().password"
+                   (input)="updateCreateForm('password', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Confirmar contraseña</mat-label>
+            <input matInput required type="password" autocomplete="new-password" [value]="createForm().confirmPassword"
+                   (input)="updateCreateForm('confirmPassword', $event)">
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="loading()">Crear socio</button>
+        </div>
+      </form>
     </mat-card-content>
-    <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="updateMember()">Guardar cambios</button></mat-card-actions>
   </mat-card>
+
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Modificar socio</mat-card-title>
+      <mat-card-subtitle>Indica el identificador y los campos que quieres cambiar.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="member-form" (submit)="$event.preventDefault(); updateMember()">
+        <mat-form-field appearance="outline">
+          <mat-label>Identificador de socio</mat-label>
+          <input matInput required type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)">
+        </mat-form-field>
+        <div class="form-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo electrónico</mat-label>
+            <input matInput type="email" [value]="updateForm().email" (input)="updateUpdateForm('email', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="number" min="1" [value]="updateForm().telefono"
+                   (input)="updateUpdateForm('telefono', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Matrícula</mat-label>
+            <input matInput [value]="updateForm().matricula" (input)="updateUpdateForm('matricula', $event)">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Plan (identificador)</mat-label>
+            <input matInput type="number" min="1" [value]="updateForm().idPlan"
+                   (input)="updateUpdateForm('idPlan', $event)">
+          </mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="loading()">Guardar cambios</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
   @if (role === 'ADMIN') {
     <mat-card>
-      <mat-card-header><mat-card-title>Estado del socio</mat-card-title><mat-card-subtitle>Solo administración puede activar o desactivar socios.</mat-card-subtitle></mat-card-header>
+      <mat-card-header>
+        <mat-card-title>Estado del socio</mat-card-title>
+        <mat-card-subtitle>Solo administración puede activar o desactivar socios.</mat-card-subtitle>
+      </mat-card-header>
       <mat-card-content>
-        <mat-form-field appearance="outline"><mat-label>Identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)"></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Nuevo estado</mat-label><mat-select [value]="state()" (selectionChange)="state.set($event.value)"><mat-option [value]="true">Activo</mat-option><mat-option [value]="false">Inactivo</mat-option></mat-select></mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Identificador de socio</mat-label>
+          <input matInput type="number" min="1" [value]="memberId()" (input)="updateText('memberId', $event)">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nuevo estado</mat-label>
+          <mat-select [value]="state()" (selectionChange)="state.set($event.value)">
+            <mat-option [value]="true">Activo</mat-option>
+            <mat-option [value]="false">Inactivo</mat-option>
+          </mat-select>
+        </mat-form-field>
       </mat-card-content>
-      <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="changeMemberState()">Actualizar estado</button></mat-card-actions>
+      <mat-card-actions>
+        <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="changeMemberState()">
+          Actualizar estado
+        </button>
+      </mat-card-actions>
     </mat-card>
   }
 </div>
-
-@if (result() !== null) { <mat-card class="result-card"><mat-card-header><mat-card-title>Último resultado</mat-card-title></mat-card-header><mat-card-content><pre>{{ result() | json }}</pre></mat-card-content></mat-card> }

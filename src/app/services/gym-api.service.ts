@@ -1,25 +1,21 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { Actividad } from '../models/actividad';
 import { Paginado } from '../models/paginado';
 import { Plan } from '../models/plan';
 
 @Injectable({ providedIn: 'root' })
 export class GymApiService {
-  // En desarrollo queda vacío para que Angular reenvíe las rutas relativas vía proxy.
-  private readonly baseUrl = environment.apiUrl;
-
   constructor(private readonly http: HttpClient) {}
 
   // Endpoints de lectura pública.
   getPlanes(filters: { nombre?: string; precio?: number } = {}): Observable<Plan[]> {
-    return this.http.get<Plan[]>(`${this.baseUrl}/planes`, { params: this.params(filters) });
+    return this.http.get<Plan[]>('/planes', { params: this.params(filters) });
   }
 
   getActividades(fecha?: string): Observable<Actividad[]> {
-    return this.http.get<Actividad[]>(`${this.baseUrl}/actividades`, {
+    return this.http.get<Actividad[]>('/actividades', {
       params: fecha ? { fecha } : {},
     });
   }
@@ -28,26 +24,26 @@ export class GymApiService {
   getSocios(
     filters: Record<string, string | number | boolean | undefined> = {},
   ): Observable<Paginado<Record<string, unknown>>> {
-    return this.http.get<Paginado<Record<string, unknown>>>(`${this.baseUrl}/socios/filtro`, {
+    return this.http.get<Paginado<Record<string, unknown>>>('/socios/filtro', {
       params: this.params({ ...filters, page: filters['page'] ?? 0, size: filters['size'] ?? 10 }),
     });
   }
 
   getSocio(id: number): Observable<Record<string, unknown>> {
-    return this.http.get<Record<string, unknown>>(`${this.baseUrl}/socios/${id}`);
+    return this.http.get<Record<string, unknown>>(`/socios/${id}`);
   }
 
   // Operaciones de socios. El body debe respetar los DTO definidos en Spring.
   crearSocio(body: unknown): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/socios`, body);
+    return this.http.post<void>('/socios', body);
   }
 
   modificarSocio(id: number, body: unknown): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/socios/${id}`, body);
+    return this.http.put<void>(`/socios/${id}`, body);
   }
 
   cambiarEstadoSocio(id: number, estado: boolean): Observable<Record<string, string>> {
-    return this.http.patch<Record<string, string>>(`${this.baseUrl}/socios/${id}/estado`, {
+    return this.http.patch<Record<string, string>>(`/socios/${id}/estado`, {
       estado,
     });
   }
@@ -55,7 +51,7 @@ export class GymApiService {
   // Cuotas: el endpoint de historial está bajo el recurso del socio.
   getCuotasSocio(id: number, page = 0, size = 10): Observable<Paginado<Record<string, unknown>>> {
     return this.http.get<Paginado<Record<string, unknown>>>(
-      `${this.baseUrl}/socios/${id}/cuotas`,
+      `/socios/${id}/cuotas`,
       {
         params: this.params({ page, size }),
       },
@@ -63,45 +59,45 @@ export class GymApiService {
   }
 
   getCuotasPendientes(mes: number, anio: number): Observable<Record<string, unknown>[]> {
-    return this.http.get<Record<string, unknown>[]>(`${this.baseUrl}/cuotas/pendientes`, {
+    return this.http.get<Record<string, unknown>[]>('/cuotas/pendientes', {
       params: this.params({ mes, anio }),
     });
   }
 
   generarCuotas(mes: number, anio: number): Observable<Record<string, unknown>> {
-    return this.http.post<Record<string, unknown>>(`${this.baseUrl}/cuotas/generar`, null, {
+    return this.http.post<Record<string, unknown>>('/cuotas/generar', null, {
       params: this.params({ mes, anio }),
     });
   }
 
   pagarCuota(idCuota: number): Observable<Record<string, unknown>> {
-    return this.http.post<Record<string, unknown>>(`${this.baseUrl}/cuotas/pagar`, { idCuota });
+    return this.http.post<Record<string, unknown>>('/cuotas/pagar', { idCuota });
   }
 
   // Accesos recibe el DNI del socio en el DTO, no un idSocio.
   registrarEntrada(dni: string): Observable<Record<string, unknown>> {
-    return this.http.post<Record<string, unknown>>(`${this.baseUrl}/accesos/entrada`, { dni });
+    return this.http.post<Record<string, unknown>>('/accesos/entrada', { dni });
   }
 
   registrarSalida(dni: string): Observable<Record<string, unknown>> {
-    return this.http.post<Record<string, unknown>>(`${this.baseUrl}/accesos/salida`, { dni });
+    return this.http.post<Record<string, unknown>>('/accesos/salida', { dni });
   }
 
   getAforo(): Observable<Record<string, unknown>> {
-    return this.http.get<Record<string, unknown>>(`${this.baseUrl}/accesos/aforo`);
+    return this.http.get<Record<string, unknown>>('/accesos/aforo');
   }
 
   // El backend espera idSocio en el body aunque también autentica la sesión SOCIO.
   reservarActividad(idActividad: number, idSocio: number): Observable<Record<string, unknown>> {
     return this.http.post<Record<string, unknown>>(
-      `${this.baseUrl}/actividades/${idActividad}/reservas`,
+      `/actividades/${idActividad}/reservas`,
       { idSocio },
     );
   }
 
   // La ruta real del informe está dentro del controlador de cuotas.
   getIngresos(anio: number): Observable<Record<string, unknown>[]> {
-    return this.http.get<Record<string, unknown>[]>(`${this.baseUrl}/cuotas/informes/ingresos`, {
+    return this.http.get<Record<string, unknown>[]>('/cuotas/informes/ingresos', {
       params: this.params({ anio }),
     });
   }
