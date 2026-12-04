@@ -1,14 +1,31 @@
-<header class="page-heading"><p class="eyebrow">GESTIÓN ECONÓMICA</p><h1>Cuotas</h1><p>Consulta pendientes, genera las cuotas del mes y registra pagos.</p></header>
-@if (loading()) { <p role="status">Cargando…</p> }
-@if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
-@if (success()) { <p class="api-success" role="status">{{ success() }}</p> }
+<header class="page-heading"><p class="eyebrow">GESTIÓN ECONÓMICA</p>
+  <h1>Cuotas</h1>
+  <p>Consulta pendientes, genera las cuotas del mes y registra pagos.</p></header>
+@if (loading()) {
+  <p role="status">Cargando…</p>
+}
+@if (error()) {
+  <p class="api-error" role="alert">{{ error() }}</p>
+}
+@if (success()) {
+  <p class="api-success" role="status">{{ success() }}</p>
+}
 <div class="forms-grid">
   <mat-card>
-    <mat-card-header><mat-card-title>Cuotas pendientes</mat-card-title></mat-card-header>
-    <mat-card-content><div class="form-row">
-      <mat-form-field appearance="outline"><mat-label>Mes</mat-label><input matInput type="number" min="1" max="12" [value]="month()" (input)="update('month', $event)"></mat-form-field>
-      <mat-form-field appearance="outline"><mat-label>Año</mat-label><input matInput type="number" min="2000" [value]="year()" (input)="update('year', $event)"></mat-form-field>
-    </div></mat-card-content>
+    <mat-card-header>
+      <mat-card-title>Cuotas pendientes</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Mes</mat-label>
+          <input matInput type="number" min="1" max="12" [value]="month()" (input)="update('month', $event)">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Año</mat-label>
+          <input matInput type="number" min="2000" [value]="year()" (input)="update('year', $event)"></mat-form-field>
+      </div>
+    </mat-card-content>
     <mat-card-actions>
       <button mat-stroked-button type="button" (click)="loadPending()">Buscar morosos</button>
       @if (role === 'ADMIN') {
@@ -17,14 +34,67 @@
     </mat-card-actions>
   </mat-card>
   <mat-card>
-    <mat-card-header><mat-card-title>Registrar pago</mat-card-title></mat-card-header>
-    <mat-card-content><mat-form-field appearance="outline"><mat-label>Identificador de cuota</mat-label><input matInput type="number" min="1" [value]="feeId()" (input)="update('feeId', $event)"></mat-form-field></mat-card-content>
-    <mat-card-actions><button mat-flat-button color="primary" type="button" (click)="pay()">Registrar pago</button></mat-card-actions>
+    <mat-card-header>
+      <mat-card-title>Registrar pago</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline">
+        <mat-label>Identificador de cuota</mat-label>
+        <input matInput type="number" min="1" [value]="feeId()" (input)="update('feeId', $event)"></mat-form-field>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button color="primary" type="button" (click)="pay()">Registrar pago</button>
+    </mat-card-actions>
   </mat-card>
   <mat-card>
-    <mat-card-header><mat-card-title>Historial de un socio</mat-card-title></mat-card-header>
-    <mat-card-content><mat-form-field appearance="outline"><mat-label>Identificador de socio</mat-label><input matInput type="number" min="1" [value]="memberId()" (input)="update('memberId', $event)"></mat-form-field></mat-card-content>
-    <mat-card-actions><button matButton="elevated" type="button" (click)="history()">Consultar historial</button></mat-card-actions>
+    <mat-card-header>
+      <mat-card-title>Historial de un socio</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline">
+        <mat-label>Identificador de socio</mat-label>
+        <input matInput type="number" min="1" [value]="memberId()" (input)="update('memberId', $event)">
+      </mat-form-field>
+    </mat-card-content>
+    <mat-card-actions>
+      <button matButton="elevated" type="button" (click)="history()">Consultar historial</button>
+    </mat-card-actions>
   </mat-card>
 </div>
-@if (data() !== null) { <mat-card class="result-card"><mat-card-header><mat-card-title>Resultado</mat-card-title></mat-card-header><mat-card-content><pre>{{ data() | json }}</pre></mat-card-content></mat-card> }
+@if (data(); as fees) {
+  <mat-card class="result-card">
+    <mat-card-header>
+      <mat-card-title>Cuotas encontradas</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="fees-table-container">
+        <table class="fees-table">
+          <thead>
+          <tr>
+            <th>Cuota</th>
+            <th>Socio</th>
+            <th>Periodo</th>
+            <th>Importe</th>
+            <th>Estado</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (fee of fees; track $index) {
+              <tr>
+                <td>{{ fee.id }}</td>
+                <td>{{ fee.member }}</td>
+                <td>{{ fee.period }}</td>
+                <td>{{ fee.amount }}</td>
+                <td><span class="fee-status">{{ fee.status }}</span></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-cell">No hay cuotas para mostrar.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

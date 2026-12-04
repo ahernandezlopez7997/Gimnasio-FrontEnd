@@ -1,2 +1,7 @@
-.page-heading p:not(.eyebrow) { color: #65728a; }
-mat-form-field { width: min(100%, 340px); }
+.page-heading p:not(.eyebrow) {
+  color: #65728a;
+}
+
+mat-form-field {
+  width: min(100%, 340px);
+}

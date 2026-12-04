@@ -1,0 +1,39 @@
+.income-table-container {
+  overflow-x: auto;
+}
+
+.income-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.income-table th, .income-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e8edf5;
+}
+
+.income-table th {
+  color: #65728a;
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.income-table td {
+  color: #34445f;
+  font-size: 13px;
+}
+
+.income-table td:last-child {
+  color: #17653a;
+  font-weight: 700;
+}
+
+.income-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.empty-cell {
+  text-align: center;
+}

@@ -1,0 +1,43 @@
+.occupancy-total {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 8px 0 18px;
+}
+
+.occupancy-total strong {
+  color: #172746;
+  font-size: 36px;
+  line-height: 1;
+}
+
+.occupancy-total strong span {
+  color: #8290a6;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.occupancy-total > span,
+.occupancy-caption {
+  color: #65728a;
+  font-size: 13px;
+}
+
+.occupancy-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eaf0f8;
+}
+
+.occupancy-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #3b71d9;
+  transition: width 180ms ease;
+}
+
+.occupancy-caption {
+  margin: 8px 0 0;
+}

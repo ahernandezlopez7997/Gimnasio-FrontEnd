@@ -1,20 +1,89 @@
 <header class="page-heading">
-  <div><p class="eyebrow">ÁREA {{ role() }}</p><h1>Bienvenido/a, {{ user?.name }}</h1></div>
+  <div><p class="eyebrow">ÁREA {{ role() }}</p>
+    <h1>Bienvenido/a, {{ user?.name }}</h1></div>
 </header>
 
 @if (role() === 'SOCIO') {
   <mat-card>
-    <mat-card-header><mat-card-title>Tu espacio FitZone</mat-card-title></mat-card-header>
-    <mat-card-content><p>Desde el menú puedes consultar tus datos, ver planes y reservar una actividad.</p></mat-card-content>
-    <mat-card-actions><a mat-flat-button color="primary" routerLink="/app/actividades">Ver actividades</a></mat-card-actions>
+    <mat-card-header>
+      <mat-card-title>Tu espacio FitZone</mat-card-title>
+    </mat-card-header>
+    <mat-card-content><p>Desde el menú puedes consultar tus datos, ver planes y reservar una actividad.</p>
+    </mat-card-content>
+    <mat-card-actions><a mat-flat-button color="primary" routerLink="/app/actividades">Ver actividades</a>
+    </mat-card-actions>
   </mat-card>
 } @else {
-  <mat-card>
-    <mat-card-header><mat-card-title>Aforo del gimnasio</mat-card-title><mat-card-subtitle>Se actualiza automáticamente cada 30 segundos</mat-card-subtitle></mat-card-header>
-    <mat-card-content>
-      @if (loading()) { <p role="status">Actualizando aforo…</p> }
-      @if (error()) { <p class="api-error" role="alert">{{ error() }}</p> }
-      @if (aforo(); as currentAforo) { <pre>{{ currentAforo | json }}</pre> }
-    </mat-card-content>
-  </mat-card>
+  <section class="dashboard-stats" aria-label="Resumen del gimnasio">
+    <article class="stat-card">
+      <span class="stat-label">AFORO ACTUAL</span>
+      <strong>{{ occupancyCount() ?? '—' }}<small> / {{ capacityCount() }}</small></strong>
+      <span class="stat-note">personas presentes</span>
+      <div class="occupancy-track" role="progressbar" aria-label="Aforo del gimnasio"
+           [attr.aria-valuenow]="occupancyCount() ?? 0" [attr.aria-valuemin]="0"
+           [attr.aria-valuemax]="capacityCount()">
+        <span [style.width.%]="occupancyPercent()"></span>
+      </div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">PLAZAS DISPONIBLES</span>
+      <strong>{{ availableSpots() ?? '—' }}</strong>
+      <span class="stat-note">de {{ capacityCount() }} en total</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">CLASES HOY</span>
+      <strong>{{ todayActivities().length }}</strong>
+      <span class="stat-note">en el horario de hoy</span>
+    </article>
+  </section>
+
+  @if (loading()) {
+    <p role="status">Actualizando aforo…</p>
+  }
+  @if (error()) {
+    <p class="api-error" role="alert">{{ error() }}</p>
+  }
+  @if (activitiesError()) {
+    <p class="api-error" role="alert">{{ activitiesError() }}</p>
+  }
+
+  <section class="dashboard-panels">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Clases de hoy</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @for (activity of todayActivities(); track activity.id) {
+          <div class="today-activity">
+            <div class="activity-heading">
+              <strong>{{ activity.nombre }}</strong>
+              <span>{{ activity.fechaHora | date:'HH:mm' }} · Sala {{ activity.sala }}</span>
+            </div>
+          </div>
+        } @empty {
+          @if (!activitiesError()) {
+            <p class="empty-state">No hay clases programadas para hoy.</p>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Estado del aforo</mat-card-title>
+        <mat-card-subtitle>Se actualiza automáticamente cada 30 segundos</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (aforo() === null && !error()) {
+          <p class="empty-state">Consultando la ocupación actual…</p>
+        } @else if (occupancyCount() === null) {
+          <p class="empty-state">El servicio no ha proporcionado el número de personas presentes.</p>
+        } @else {
+          <div class="home-occupancy">
+            <strong>{{ occupancyCount() }} <span>/ {{ capacityCount() }}</span></strong>
+            <span>personas presentes</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
 }

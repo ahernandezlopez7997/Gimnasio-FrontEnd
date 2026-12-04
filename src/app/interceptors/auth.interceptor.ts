@@ -6,8 +6,9 @@ import { AuthService } from '../services/auth.service';
 // Intercepta las peticiones de HttpClient para no repetir el header en cada servicio.
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
-  const token = auth.getToken();
-  // Las peticiones públicas también pasan por aquí; si no hay sesión, salen sin token.
+  const isLoginRequest = request.url.endsWith('/usuarios/login');
+  const token = isLoginRequest ? null : auth.getToken();
+  // El login debe poder reemplazar una sesión antigua aunque su token haya caducado.
   const authorizedRequest = token
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;

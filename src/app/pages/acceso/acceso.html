@@ -1,1 +1,57 @@
-<p>acceso works!</p>
+<header class="page-heading"><p class="eyebrow">CONTROL DE ACCESO</p>
+  <h1>Aforo y entradas</h1></header>
+@if (loading()) {
+  <p role="status">Cargando…</p>
+}
+@if (error()) {
+  <p class="api-error" role="alert">{{ error() }}</p>
+}
+@if (success()) {
+  <p class="api-success" role="status">{{ success() }}</p>
+}
+<div class="access-grid">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Aforo actual</mat-card-title>
+      <mat-card-subtitle>Personas actualmente en el gimnasio</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (aforo() !== null) {
+        <div class="occupancy-total">
+          <strong>{{ occupancyCount() ?? '—' }} <span>/ {{ capacityCount() }}</span></strong>
+          <span>personas presentes</span>
+        </div>
+        @if (occupancyCount() !== null) {
+          <div class="occupancy-track" role="progressbar" aria-label="Aforo del gimnasio"
+               [attr.aria-valuenow]="occupancyCount()" [attr.aria-valuemin]="0"
+               [attr.aria-valuemax]="capacityCount()">
+            <span [style.width.%]="occupancyPercent()"></span>
+          </div>
+          <p class="occupancy-caption">{{ occupancyPercent() }}% de la capacidad ocupada</p>
+        } @else {
+          <p class="occupancy-caption">No hay un recuento de ocupación disponible.</p>
+        }
+      } @else {
+        <p>Pulsa actualizar para consultar el aforo.</p>
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-stroked-button type="button" (click)="loadAforo()">Actualizar aforo</button>
+    </mat-card-actions>
+  </mat-card>
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Registrar movimiento</mat-card-title>
+      <mat-card-subtitle>El backend identifica al socio mediante su DNI.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-form-field appearance="outline">
+        <mat-label>DNI del socio</mat-label>
+        <input matInput [value]="dni()" (input)="setDni($event)" autocomplete="off"></mat-form-field>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button color="primary" type="button" (click)="register('entrada')">Registrar entrada</button>
+      <button mat-button type="button" (click)="register('salida')">Registrar salida</button>
+    </mat-card-actions>
+  </mat-card>
+</div>

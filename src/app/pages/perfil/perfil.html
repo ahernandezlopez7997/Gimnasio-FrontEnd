@@ -1,44 +1,80 @@
-<header class="page-heading"><p class="eyebrow">ÁREA DE SOCIO</p>
+<header class="page-heading">
+  <p class="eyebrow">ÁREA DE SOCIO</p>
   <h1>Perfil</h1>
-  <p>Consulta tu ficha, cuotas y reservas.</p></header>
+  <p>Consulta tu ficha, cuotas y reservas.</p>
+</header>
+
 @if (loading()) {
   <p role="status">Cargando…</p>
 }
 @if (error()) {
   <p class="api-error" role="alert">{{ error() }}</p>
 }
+
 <div class="actions">
-  <button mat-flat-button color="primary" type="button" (click)="load('profile')">Ver mi ficha</button>
-  <button mat-stroked-button type="button" (click)="load('fees')">Ver mis cuotas</button>
-  <button mat-stroked-button type="button" (click)="load('reservations')">Ver mis reservas</button>
+  <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="load('profile')">Ver mi ficha
+  </button>
+  <button mat-stroked-button type="button" [disabled]="loading()" (click)="load('fees')">Ver mis cuotas</button>
+  <button mat-stroked-button type="button" [disabled]="loading()" (click)="load('reservations')">Ver mis reservas
+  </button>
 </div>
-@if (profile(); as data) {
+
+@if (profile(); as fields) {
   <mat-card class="result-card">
     <mat-card-header>
       <mat-card-title>Mi ficha</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <pre>{{ data | json }}</pre>
+      <dl class="profile-details">
+        @for (field of fields; track field.label) {
+          <div>
+            <dt>{{ field.label }}</dt>
+            <dd>{{ field.value }}</dd>
+          </div>
+        } @empty {
+          <p>No hay datos de perfil disponibles.</p>
+        }
+      </dl>
     </mat-card-content>
   </mat-card>
 }
-@if (fees(); as data) {
+
+@if (fees(); as items) {
   <mat-card class="result-card">
     <mat-card-header>
       <mat-card-title>Historial de cuotas</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <pre>{{ data | json }}</pre>
+      <div class="record-list">
+        @for (fee of items; track $index) {
+          <article class="record-item">
+            <div><strong>{{ fee.title }}</strong><span>{{ fee.detail }}</span></div>
+            <span class="record-status">{{ fee.status }}</span>
+          </article>
+        } @empty {
+          <p>No hay cuotas para mostrar.</p>
+        }
+      </div>
     </mat-card-content>
   </mat-card>
 }
-@if (reservations(); as data) {
+
+@if (reservations(); as items) {
   <mat-card class="result-card">
     <mat-card-header>
       <mat-card-title>Mis reservas</mat-card-title>
     </mat-card-header>
     <mat-card-content>
-      <pre>{{ data | json }}</pre>
+      <div class="record-list">
+        @for (reservation of items; track $index) {
+          <article class="record-item">
+            <div><strong>{{ reservation.title }}</strong><span>{{ reservation.detail }}</span></div>
+            <span class="record-status">{{ reservation.status }}</span>
+          </article>
+        } @empty {
+          <p>No tienes reservas para mostrar.</p>
+        }
+      </div>
     </mat-card-content>
   </mat-card>
 }

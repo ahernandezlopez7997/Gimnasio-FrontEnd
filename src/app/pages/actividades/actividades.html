@@ -21,7 +21,9 @@
         <mat-card-title>{{ activity.nombre }}</mat-card-title>
         <mat-card-subtitle>{{ activity.fechaHora | date:'EEEE d MMMM, HH:mm':'':'es-ES' }}</mat-card-subtitle>
       </mat-card-header>
-      <mat-card-content><p>Sala {{ activity.sala }} · {{ activity.plazasLibres }} plazas libres</p></mat-card-content>
+      <mat-card-content>
+        <p>Sala {{ activity.sala }} · {{ activity.plazasLibres }} plazas libres</p>
+      </mat-card-content>
       @if (role === 'SOCIO') {
         <mat-card-actions>
           <button mat-flat-button color="primary" type="button" (click)="reserve(activity)">Reservar plaza</button>

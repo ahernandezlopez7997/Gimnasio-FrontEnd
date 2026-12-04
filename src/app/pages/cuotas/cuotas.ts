@@ -1,25 +1,25 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { JsonPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { asRecord, firstValue, recordsFrom, textValue } from '../../models/display-data';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
 import { UserRole } from '../../models/user-role';
-import { MatButtonToggle } from '@angular/material/button-toggle';
+
+interface FeeRow {
+  id: string;
+  member: string;
+  period: string;
+  amount: string;
+  status: string;
+}
 
 @Component({
-  imports: [
-    JsonPipe,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonToggle,
-  ],
+  imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule],
   selector: 'app-cuotas',
   styleUrl: './cuotas.css',
   templateUrl: './cuotas.html',
@@ -30,7 +30,7 @@ export class Cuotas {
   readonly year = signal(String(new Date().getFullYear()));
   readonly memberId = signal('');
   readonly feeId = signal('');
-  readonly data = signal<unknown>(null);
+  readonly data = signal<FeeRow[] | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
@@ -98,10 +98,11 @@ export class Cuotas {
     this.loading.set(true);
     this.error.set('');
     this.success.set('');
+    this.data.set(null);
     request.subscribe({
       next: (data) => {
-        this.data.set(data);
         if (message) this.success.set(message);
+        else this.data.set(this.feeRows(data));
       },
       error: (error: unknown) => {
         this.loading.set(false);
@@ -112,6 +113,37 @@ export class Cuotas {
         );
       },
       complete: () => this.loading.set(false),
+    });
+  }
+
+  private feeRows(value: unknown): FeeRow[] {
+    return recordsFrom(value).map((record) => {
+      const member = asRecord(firstValue(record, 'socio', 'member'));
+      const socioName = [
+        textValue(firstValue(member, 'nombre'), ''),
+        textValue(firstValue(member, 'apellidos'), ''),
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const month = textValue(firstValue(record, 'mes', 'month'), '');
+      const year = textValue(firstValue(record, 'anio', 'año', 'year'), '');
+      const amountValue = firstValue(record, 'importe', 'monto', 'total', 'precio');
+      const amount =
+        typeof amountValue === 'number' || typeof amountValue === 'string'
+          ? Number(amountValue)
+          : NaN;
+      return {
+        id: textValue(firstValue(record, 'idCuota', 'id')),
+        member: socioName || textValue(firstValue(record, 'nombreSocio', 'dniSocio', 'idSocio')),
+        period:
+          month && year
+            ? `${month}/${year}`
+            : textValue(firstValue(record, 'periodo', 'period'), '—'),
+        amount: Number.isFinite(amount)
+          ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(amount)
+          : '—',
+        status: textValue(firstValue(record, 'estado', 'pagada', 'pagado', 'status')),
+      };
     });
   }
 }
