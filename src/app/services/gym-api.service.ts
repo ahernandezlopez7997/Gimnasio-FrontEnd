@@ -29,8 +29,13 @@ export class GymApiService {
     });
   }
 
+  // Consultas por identificador reservadas a las vistas de administración/recepción.
   getSocio(id: number): Observable<Record<string, unknown>> {
     return this.http.get<Record<string, unknown>>(`/socios/${id}`);
+  }
+
+  getMiPerfil(): Observable<Record<string, unknown>> {
+    return this.http.get<Record<string, unknown>>('/socios/me');
   }
 
   // Operaciones de socios. El body debe respetar los DTO definidos en Spring.
@@ -48,14 +53,21 @@ export class GymApiService {
     });
   }
 
-  // Cuotas: el endpoint de historial está bajo el recurso del socio.
+  // Historial por ID para administración/recepción; el socio usa getMisCuotas().
   getCuotasSocio(id: number, page = 0, size = 10): Observable<Paginado<Record<string, unknown>>> {
-    return this.http.get<Paginado<Record<string, unknown>>>(
-      `/socios/${id}/cuotas`,
-      {
-        params: this.params({ page, size }),
-      },
-    );
+    return this.http.get<Paginado<Record<string, unknown>>>(`/socios/${id}/cuotas`, {
+      params: this.params({ page, size }),
+    });
+  }
+
+  getMisCuotas(page = 0, size = 10): Observable<Paginado<Record<string, unknown>>> {
+    return this.http.get<Paginado<Record<string, unknown>>>('/socios/me/cuotas', {
+      params: this.params({ page, size }),
+    });
+  }
+
+  getMisReservas(): Observable<Record<string, unknown>[]> {
+    return this.http.get<Record<string, unknown>[]>('/socios/me/reservas');
   }
 
   getCuotasPendientes(mes: number, anio: number): Observable<Record<string, unknown>[]> {
@@ -87,12 +99,8 @@ export class GymApiService {
     return this.http.get<Record<string, unknown>>('/accesos/aforo');
   }
 
-  // El backend espera idSocio en el body aunque también autentica la sesión SOCIO.
-  reservarActividad(idActividad: number, idSocio: number): Observable<Record<string, unknown>> {
-    return this.http.post<Record<string, unknown>>(
-      `/actividades/${idActividad}/reservas`,
-      { idSocio },
-    );
+  reservarActividad(idActividad: number): Observable<Record<string, unknown>> {
+    return this.http.post<Record<string, unknown>>(`/actividades/${idActividad}/reservas`, null);
   }
 
   // La ruta real del informe está dentro del controlador de cuotas.

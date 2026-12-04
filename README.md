@@ -1,59 +1,34 @@
-# GimnasioFrontEnd
+# FitZone Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
+Frontend para FitZone desarrollado con Angular standalone y Angular Material. La aplicación consume la API Spring Boot mediante `HttpClient`; los componentes de página usan servicios y no realizan peticiones HTTP directamente.
 
-## Development server
+## Ejecutar en local
 
-To start a local development server, run:
+1. Instala las dependencias con `npm install`.
+2. Inicia el backend en `http://localhost:8080`.
+3. Ejecuta `npm start` y abre `http://localhost:4200`.
 
-```bash
-ng serve
-```
+En desarrollo, `proxy.conf.json` reenvía las rutas de la API al backend local. Para desplegar, configura la URL de la API en `src/environments/environment.ts` o un proxy inverso en el servidor.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Organización
 
-## Code scaffolding
+- `src/app/pages/`: pantallas independientes: inicio público, login, socios, accesos, cuotas, actividades, planes, cuenta e informes.
+- `src/app/components/`: componentes reutilizables, como el menú privado y los mensajes de carga/error.
+- `src/app/models/`: tipos TypeScript que describen los datos de la API.
+- `src/app/services/`: autenticación y comunicación HTTP.
+- `src/app/guards/`: control de sesión y rol para las rutas privadas.
+- `src/app/interceptors/`: envío automático del token Bearer y gestión de respuestas no autorizadas.
+- `src/app/utils/`: utilidades compartidas de la aplicación.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Las rutas están en `src/app/app.routes.ts`. Cada pantalla se carga bajo demanda y declara los roles autorizados. El menú se genera a partir del rol guardado en la sesión; el backend sigue siendo quien aplica la autorización real.
 
-```bash
-ng generate component component-name
-```
+## Angular Material
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Se utiliza el tema `azure-blue` y se importan los módulos Material que necesita cada componente standalone. No se usa Ionic: el proyecto es una aplicación web Angular.
 
-```bash
-ng generate --help
-```
+## Verificación
 
-## Building
+- `npm run build`: compila la aplicación.
+- `npm test`: ejecuta las pruebas configuradas con Vitest.
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La comunicación real requiere que el backend esté ejecutándose y accesible a través del proxy.

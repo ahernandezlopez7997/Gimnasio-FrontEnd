@@ -3,47 +3,32 @@ import { JsonPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Observable } from 'rxjs';
 import { GymApiService } from '../../services/gym-api.service';
 
 @Component({
   selector: 'app-perfil',
-  imports: [
-    JsonPipe,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-  ],
+  imports: [JsonPipe, MatButtonModule, MatCardModule],
   templateUrl: './perfil.html',
 })
 export class Perfil {
-  readonly memberId = signal('');
   readonly profile = signal<Record<string, unknown> | null>(null);
   readonly fees = signal<unknown>(null);
+  readonly reservations = signal<Record<string, unknown>[] | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
 
   constructor(private readonly api: GymApiService) {}
 
-  setMemberId(event: Event): void {
-    this.memberId.set((event.target as HTMLInputElement).value);
-  }
-
-  load(kind: 'profile' | 'fees'): void {
-    const id = Number(this.memberId());
-    if (!Number.isInteger(id) || id < 1) {
-      this.error.set('Introduce tu identificador de socio.');
-      return;
-    }
+  load(kind: 'profile' | 'fees' | 'reservations'): void {
     this.error.set('');
     this.loading.set(true);
     if (kind === 'profile') {
-      this.run(this.api.getSocio(id), (data) => this.profile.set(data));
+      this.run(this.api.getMiPerfil(), (data) => this.profile.set(data));
+    } else if (kind === 'fees') {
+      this.run(this.api.getMisCuotas(), (data) => this.fees.set(data));
     } else {
-      this.run(this.api.getCuotasSocio(id), (data) => this.fees.set(data));
+      this.run(this.api.getMisReservas(), (data) => this.reservations.set(data));
     }
   }
 
