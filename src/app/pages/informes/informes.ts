@@ -15,11 +15,11 @@ interface IncomeRow {
 
 @Component({
   imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule],
-  selector: 'app-monitores',
-  styleUrl: './monitores.css',
-  templateUrl: './monitores.html',
+  selector: 'app-informes',
+  styleUrl: './informes.css',
+  templateUrl: './informes.html',
 })
-export class Monitores {
+export class Informes {
   readonly year = signal(String(new Date().getFullYear()));
   readonly report = signal<IncomeRow[] | null>(null);
   readonly loading = signal(false);
@@ -40,7 +40,7 @@ export class Monitores {
     this.loading.set(true);
     this.error.set('');
     this.api.getIngresos(year).subscribe({
-      next: (report) => this.report.set(this.incomeRows(report, year)),
+      next: (report) => this.report.set(this.incomeRows(report)),
       error: (error: unknown) => {
         this.loading.set(false);
         this.error.set(
@@ -53,7 +53,7 @@ export class Monitores {
     });
   }
 
-  private incomeRows(value: unknown, year: number): IncomeRow[] {
+  private incomeRows(value: unknown): IncomeRow[] {
     return recordsFrom(value).map((record) => {
       const plan = asRecord(firstValue(record, 'plan'));
       const amountValue = firstValue(
@@ -68,13 +68,26 @@ export class Monitores {
         typeof amountValue === 'number' || typeof amountValue === 'string'
           ? Number(amountValue)
           : NaN;
-      const month = textValue(firstValue(record, 'mes', 'month'), '');
-      const year = textValue(firstValue(record, 'anio', 'año', 'year'), '');
+      const monthValue = firstValue(record, 'mes', 'month');
+      const periodValue = firstValue(record, 'periodo', 'period');
+      const month = textValue(monthValue ?? periodValue, '');
+      const monthNumber = Number(month);
+      const isNumericMonth =
+        Number.isInteger(monthNumber) && monthNumber >= 1 && monthNumber <= 12;
+      const monthLabel = isNumericMonth
+        ? new Intl.DateTimeFormat('es-ES', { month: 'long' }).format(
+            new Date(2000, monthNumber - 1, 1),
+          )
+        : month;
+      const monthLabelCapitalized = monthLabel.charAt(0).toUpperCase() +
+        monthLabel.slice(1);
       return {
         period:
           month
-            ? `${month}/${year}`
-            : textValue(firstValue(record, 'periodo', 'period'), '—'),
+            ? monthValue !== undefined || isNumericMonth
+              ? monthLabelCapitalized
+              : month
+            : '—',
         plan: textValue(
           firstValue(plan, 'nombre') ?? firstValue(record, 'nombrePlan', 'planNombre'),
         ),

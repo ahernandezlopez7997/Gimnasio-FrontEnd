@@ -55,7 +55,7 @@ export const routes: Routes = [
       },
       {
         path: 'informes',
-        loadComponent: () => import('./pages/monitores/monitores').then((m) => m.Monitores),
+        loadComponent: () => import('./pages/informes/informes').then((m) => m.Informes),
         data: { roles: adminRoles },
       },
       {
