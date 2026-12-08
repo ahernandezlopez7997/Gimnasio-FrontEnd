@@ -128,7 +128,7 @@ export class Registro implements OnInit {
     const body = {
       dni: form.dni.trim(),
       telefono: Number(form.telefono),
-      matricula: form.matricula.trim(),
+      matricula: form.matricula.trim() || null,
       estado: form.estado,
       usuario: {
         nombre: form.nombre.trim(),
