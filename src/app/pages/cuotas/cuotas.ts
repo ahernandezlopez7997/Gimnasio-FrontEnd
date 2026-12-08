@@ -138,7 +138,7 @@ export class Cuotas {
         period:
           month && year
             ? `${month}/${year}`
-            : textValue(firstValue(record, 'periodo', 'period'), '—'),
+            : textValue(firstValue(record, 'fecha', 'fechaPago', 'periodo', 'period'), '—'),
         amount: Number.isFinite(amount)
           ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(amount)
           : '—',
