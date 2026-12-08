@@ -11,14 +11,6 @@
   <p class="api-error" role="alert">{{ error() }}</p>
 }
 
-<div class="actions">
-  <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="load('profile')">Ver mi ficha
-  </button>
-  <button mat-stroked-button type="button" [disabled]="loading()" (click)="load('fees')">Ver mis cuotas</button>
-  <button mat-stroked-button type="button" [disabled]="loading()" (click)="load('reservations')">Ver mis reservas
-  </button>
-</div>
-
 @if (profile(); as fields) {
   <mat-card class="result-card">
     <mat-card-header>
@@ -48,8 +40,15 @@
       <div class="record-list">
         @for (fee of items; track $index) {
           <article class="record-item">
-            <div><strong>{{ fee.title }}</strong><span>{{ fee.detail }}</span></div>
-            <span class="record-status">{{ fee.status }}</span>
+            <div>
+              <dt>Dia de cuota: <span>{{ fee.title }}</span></dt>
+              <dt>Estado: <strong>{{ fee.status }}</strong></dt>
+              @if (fee.paymentDate) {
+                <dd><span>{{ fee.paymentDate }}</span></dd>
+              }
+              <dd><span>{{ fee.detail }}</span></dd>
+
+            </div>
           </article>
         } @empty {
           <p>No hay cuotas para mostrar.</p>
@@ -68,8 +67,12 @@
       <div class="record-list">
         @for (reservation of items; track $index) {
           <article class="record-item">
-            <div><strong>{{ reservation.title }}</strong><span>{{ reservation.detail }}</span></div>
-            <span class="record-status">{{ reservation.status }}</span>
+            <div>
+              <dt><strong>{{ reservation.title }}</strong></dt>
+              <dd><span>{{ reservation.detail }}</span></dd>
+              <span class="record-status">Estado: {{ reservation.status }}</span>
+            </div>
+
           </article>
         } @empty {
           <p>No tienes reservas para mostrar.</p>

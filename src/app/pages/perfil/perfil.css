@@ -35,13 +35,18 @@
 }
 
 .record-item > div {
-  display: grid;
-  gap: 5px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .record-item strong {
+  display: block;
   color: #172746;
   font-size: 14px;
+  line-height: 1.4;
 }
 
 .record-item span {
@@ -49,7 +54,14 @@
   font-size: 12px;
 }
 
+.record-item > div > span {
+  display: block;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .record-status {
+  flex-shrink: 0;
   padding: 5px 10px;
   border-radius: 999px;
   background: #edf4ff;

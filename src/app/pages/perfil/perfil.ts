@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, signal } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { Component, OnInit, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { Observable } from 'rxjs';
 import { asRecord, firstValue, recordsFrom, textValue } from '../../models/display-data';
@@ -14,35 +13,33 @@ interface DisplayField {
 interface DisplayRow {
   title: string;
   detail: string;
+  paymentDate?: string;
   status: string;
 }
 
 @Component({
   selector: 'app-perfil',
-  imports: [MatButtonModule, MatCardModule],
+  imports: [MatCardModule],
   templateUrl: './perfil.html',
 })
-export class Perfil {
+export class Perfil implements OnInit {
   readonly profile = signal<DisplayField[] | null>(null);
   readonly fees = signal<DisplayRow[] | null>(null);
   readonly reservations = signal<DisplayRow[] | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
 
+  private pendingRequests = 0;
+
   constructor(private readonly api: GymApiService) {}
 
-  load(kind: 'profile' | 'fees' | 'reservations'): void {
+  ngOnInit(): void {
     this.error.set('');
-    this.loading.set(true);
-    if (kind === 'profile') {
-      this.run(this.api.getMiPerfil(), (data) => this.profile.set(this.profileFields(data)));
-    } else if (kind === 'fees') {
-      this.run(this.api.getMisCuotas(), (data) => this.fees.set(this.feeRows(data)));
-    } else {
-      this.run(this.api.getMisReservas(), (data) =>
-        this.reservations.set(this.reservationRows(data)),
-      );
-    }
+    this.run(this.api.getMiPerfil(), (data) => this.profile.set(this.profileFields(data)));
+    this.run(this.api.getMisCuotas(), (data) => this.fees.set(this.feeRows(data)));
+    this.run(this.api.getMisReservas(), (data) =>
+      this.reservations.set(this.reservationRows(data)),
+    );
   }
 
   private profileFields(value: unknown): DisplayField[] {
@@ -67,26 +64,33 @@ export class Perfil {
       {
         label: 'Plan',
         value: textValue(
-          firstValue(plan, 'nombre') ?? firstValue(record, 'nombrePlan', 'planNombre'),
+          firstValue(plan, 'nombre') ??
+            firstValue(record, 'plan', 'nombrePlan', 'planNombre'),
         ),
       },
-      { label: 'Estado', value: textValue(firstValue(record, 'estado', 'activo')) },
+      {
+        label: 'Estado',
+        value: this.activeStatus(firstValue(record, 'estado', 'activo')),
+      },
     ];
     return fields.filter((field) => field.value !== '—');
   }
 
   private feeRows(value: unknown): DisplayRow[] {
-    return recordsFrom(value).map((record) => ({
-      title: this.period(record),
-      detail:
-        [
-          this.money(firstValue(record, 'importe', 'monto', 'total', 'precio')),
-          textValue(firstValue(record, 'fechaVencimiento', 'fecha', 'fechaPago'), ''),
-        ]
-          .filter(Boolean)
-          .join(' · ') || 'Cuota del socio',
-      status: textValue(firstValue(record, 'estado', 'pagada', 'pagado', 'status')),
-    }));
+    return recordsFrom(value).map((record) => {
+      const paymentDate = firstValue(record, 'fechaPago');
+      const status = firstValue(record, 'estado', 'pagada', 'pagado', 'status');
+      return {
+        title:
+          this.formatDate(firstValue(record, 'fecha')) || this.period(record),
+        detail:
+          this.money(firstValue(record, 'importe', 'monto', 'total', 'precio')) ||
+          'Cuota del socio',
+        paymentDate: paymentDate ? `Dia de pago: ${this.formatDate(paymentDate)}` : '',
+        status:
+          typeof status === 'boolean' ? (status ? 'Pagada' : 'Pendiente') : textValue(status),
+      };
+    });
   }
 
   private reservationRows(value: unknown): DisplayRow[] {
@@ -96,7 +100,7 @@ export class Perfil {
         title: textValue(
           firstValue(activity, 'nombre') ??
             firstValue(record, 'nombreActividad', 'actividadNombre'),
-          'Actividad reservada',
+          'Actividad reservada: ',
         ),
         detail: textValue(
           firstValue(record, 'fechaHora', 'fecha', 'fechaReserva') ??
@@ -114,6 +118,22 @@ export class Perfil {
     return textValue(firstValue(record, 'periodo', 'period'), 'Cuota');
   }
 
+  private formatDate(value: unknown): string {
+    const raw = textValue(value, '');
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+    if (dateParts) return `${dateParts[3]}/${dateParts[2]}/${dateParts[1]}`;
+
+    const date = new Date(raw);
+    return raw && !Number.isNaN(date.getTime())
+      ? new Intl.DateTimeFormat('es-ES').format(date)
+      : raw;
+  }
+
+  private activeStatus(value: unknown): string {
+    if (typeof value === 'boolean') return value ? 'Activo' : 'Inactivo';
+    return textValue(value);
+  }
+
   private money(value: unknown): string {
     const amount =
       typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
@@ -123,17 +143,24 @@ export class Perfil {
   }
 
   private run<T>(request: Observable<T>, onSuccess: (data: T) => void): void {
+    this.pendingRequests += 1;
+    this.loading.set(true);
     request.subscribe({
       next: onSuccess,
       error: (error: unknown) => {
-        this.loading.set(false);
         this.error.set(
           error instanceof HttpErrorResponse
             ? `No se pudieron cargar tus datos (${error.status}).`
             : 'No se pudieron cargar tus datos.',
         );
+        this.finishRequest();
       },
-      complete: () => this.loading.set(false),
+      complete: () => this.finishRequest(),
     });
+  }
+
+  private finishRequest(): void {
+    this.pendingRequests -= 1;
+    this.loading.set(this.pendingRequests > 0);
   }
 }
