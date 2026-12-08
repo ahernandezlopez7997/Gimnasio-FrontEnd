@@ -66,8 +66,8 @@ export class GymApiService {
     });
   }
 
-  getMisReservas(): Observable<Record<string, unknown>[]> {
-    return this.http.get<Record<string, unknown>[]>('/socios/me/reservas');
+  getMisReservas(): Observable<Paginado<Record<string, unknown>>> {
+    return this.http.get<Paginado<Record<string, unknown>>>('/socios/me/reservas');
   }
 
   getCuotasPendientes(mes: number, anio: number): Observable<Record<string, unknown>[]> {

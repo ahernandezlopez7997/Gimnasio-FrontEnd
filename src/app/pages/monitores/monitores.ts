@@ -40,7 +40,7 @@ export class Monitores {
     this.loading.set(true);
     this.error.set('');
     this.api.getIngresos(year).subscribe({
-      next: (report) => this.report.set(this.incomeRows(report)),
+      next: (report) => this.report.set(this.incomeRows(report, year)),
       error: (error: unknown) => {
         this.loading.set(false);
         this.error.set(
@@ -53,7 +53,7 @@ export class Monitores {
     });
   }
 
-  private incomeRows(value: unknown): IncomeRow[] {
+  private incomeRows(value: unknown, year: number): IncomeRow[] {
     return recordsFrom(value).map((record) => {
       const plan = asRecord(firstValue(record, 'plan'));
       const amountValue = firstValue(
@@ -72,7 +72,7 @@ export class Monitores {
       const year = textValue(firstValue(record, 'anio', 'año', 'year'), '');
       return {
         period:
-          month && year
+          month
             ? `${month}/${year}`
             : textValue(firstValue(record, 'periodo', 'period'), '—'),
         plan: textValue(
