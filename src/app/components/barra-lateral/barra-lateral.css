@@ -29,6 +29,11 @@
   background: #2b579b;
 }
 
+.brand-mark img {
+  width: 32px;
+  height: 32px;
+}
+
 .menu-caption {
   margin: 35px 10px 10px;
   color: #9aaccb;

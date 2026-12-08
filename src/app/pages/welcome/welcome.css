@@ -34,6 +34,11 @@
   background: #264b89;
 }
 
+.brand-mark img {
+  width: 32px;
+  height: 32px;
+}
+
 .public-login,
 .return-button {
   padding: 10px 15px;
