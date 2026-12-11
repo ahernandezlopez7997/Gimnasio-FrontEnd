@@ -10,7 +10,7 @@ Proyecto de 2.º de DAW para gestionar un gimnasio. La web está hecha con Angul
 ---
 2. Crea una base de datos en PostgreSQL y ejecuta `Script-gimnasio.sql` del backend sobre esa base.
 ---
-3. Las variables del `application.properties` son las siguientes:
+3. Las variables del entorno de `application.properties` son las siguientes:
    `DB_URL => jdbc:postgresql://localhost:5432/postgres`
    `DB_USER => admin`
    `DB_PASSWORD => 1234`
