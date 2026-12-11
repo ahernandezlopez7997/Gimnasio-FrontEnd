@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -10,6 +9,7 @@ import { capacityFrom, occupancyFrom } from '../../models/display-data';
 import { UserRole } from '../../models/user-role';
 import { AuthenticatedUser, AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
+import { errorMessage } from '../../utils/error-message';
 
 @Component({
   selector: 'app-home',
@@ -83,11 +83,7 @@ export class Home implements OnInit, OnDestroy {
     this.api.getAforo().subscribe({
       next: (result) => this.aforo.set(result),
       error: (error: unknown) => {
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? `No se pudo consultar el aforo (${error.status}).`
-            : 'No se pudo consultar el aforo.',
-        );
+        this.error.set(errorMessage(error, 'No se pudo consultar el aforo.'));
         this.loading.set(false);
       },
       complete: () => this.loading.set(false),
@@ -99,11 +95,7 @@ export class Home implements OnInit, OnDestroy {
     this.api.getActividades(this.localDate(new Date())).subscribe({
       next: (activities) => this.activities.set(activities),
       error: (error: unknown) => {
-        this.activitiesError.set(
-          error instanceof HttpErrorResponse
-            ? `No se pudieron cargar las clases (${error.status}).`
-          : 'No se pudieron cargar las clases.',
-        );
+        this.activitiesError.set(errorMessage(error, 'No se pudieron cargar las clases.'));
       },
     });
   }

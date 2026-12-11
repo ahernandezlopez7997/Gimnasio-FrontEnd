@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -6,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { asRecord, firstValue, recordsFrom, textValue } from '../../models/display-data';
 import { GymApiService } from '../../services/gym-api.service';
+import { errorMessage } from '../../utils/error-message';
 
 interface IncomeRow {
   period: string;
@@ -43,11 +43,7 @@ export class Informes {
       next: (report) => this.report.set(this.incomeRows(report)),
       error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? `No se pudo cargar el informe (${error.status}).`
-            : 'No se pudo cargar el informe.',
-        );
+        this.error.set(errorMessage(error, 'No se pudo cargar el informe.'));
       },
       complete: () => this.loading.set(false),
     });

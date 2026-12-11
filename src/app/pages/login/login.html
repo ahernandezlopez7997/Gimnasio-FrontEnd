@@ -57,7 +57,13 @@
 
       <!-- notice() contiene errores o avisos que login.ts quiere mostrar. -->
       @if (notice()) {
-        <p class="login-notice" role="alert">{{ notice() }}</p>
+        <p
+          class="login-notice"
+          [class.login-notice-error]="noticeTone() === 'error'"
+          role="alert"
+        >
+          {{ notice() }}
+        </p>
       }
       <p class="backend-note">El acceso se valida con el servidor de FitZone.</p>
     </div>

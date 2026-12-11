@@ -1,9 +1,9 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MatCardModule } from '@angular/material/card';
 import { Plan } from '../../models/plan';
 import { GymApiService } from '../../services/gym-api.service';
+import { errorMessage } from '../../utils/error-message';
 
 @Component({
   imports: [CurrencyPipe, MatCardModule],
@@ -24,11 +24,7 @@ export class Planes implements OnInit {
       next: (plans) => this.plans.set(plans),
       error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? `No se pudieron cargar los planes (${error.status}).`
-            : 'No se pudieron cargar los planes.',
-        );
+        this.error.set(errorMessage(error, 'No se pudieron cargar los planes.'));
       },
       complete: () => this.loading.set(false),
     });

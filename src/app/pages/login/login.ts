@@ -24,6 +24,7 @@ export class Login {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
   protected readonly notice = signal('');
+  protected readonly noticeTone = signal<'error' | 'info'>('error');
   protected readonly isSubmitting = signal(false);
 
   constructor(
@@ -34,6 +35,7 @@ export class Login {
   // Comprueba los campos y delega la autenticación al servicio.
   protected async submit(): Promise<void> {
     this.notice.set('');
+    this.noticeTone.set('error');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.notice.set('Introduce un correo válido y tu contraseña.');
@@ -53,23 +55,75 @@ export class Login {
   }
 
   protected showResetMessage(): void {
+    this.noticeTone.set('info');
     this.notice.set('La recuperación de contraseña todavía no está disponible.');
   }
 
   private errorMessage(error: unknown): string {
-    // Los errores del servidor pueden tener diferentes formatos; se muestra el texto más útil.
     if (error instanceof Error && !(error instanceof HttpErrorResponse)) return error.message;
     if (error instanceof HttpErrorResponse) {
-      const body = error.error as
-        { mensaje?: string; message?: string; error?: string } | string | null;
-      if (typeof body === 'string' && body) return body;
-      if (body && typeof body === 'object') {
-        return body.mensaje ?? body.message ?? body.error ?? 'No se pudo iniciar sesión.';
+      const message = this.serverMessage(error.error);
+      if (message) return message;
+      if (error.status === 0) {
+        return 'No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.';
       }
-      return error.status === 0
-        ? 'No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.'
-        : 'Credenciales incorrectas o error al iniciar sesión.';
+
+      switch (error.status) {
+        case 400:
+          return 'Los datos enviados no son válidos. Revisa el correo y la contraseña.';
+        case 401:
+          return 'El correo o la contraseña no son correctos.';
+        case 403:
+          return 'No tienes permiso para acceder con esta cuenta.';
+        case 404:
+          return 'No se encontró el servicio de inicio de sesión.';
+        case 429:
+          return 'Has realizado demasiados intentos. Espera un momento y vuelve a probar.';
+        default:
+          return error.status >= 500
+            ? `El servidor no pudo completar el inicio de sesión (error ${error.status}).`
+            : `No se pudo iniciar sesión (error ${error.status}).`;
+      }
     }
     return 'No se pudo iniciar sesión.';
+  }
+
+  private serverMessage(value: unknown, depth = 0): string | null {
+    if (depth > 3) return null;
+    if (typeof value === 'string') {
+      const message = value.trim();
+      const genericHttpMessages = [
+        'unauthorized',
+        'forbidden',
+        'bad request',
+        'internal server error',
+        'not found',
+        'too many requests',
+      ];
+      return message && !genericHttpMessages.includes(message.toLowerCase()) ? message : null;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const message = this.serverMessage(item, depth + 1);
+        if (message) return message;
+      }
+      return null;
+    }
+    if (typeof value !== 'object' || value === null) return null;
+
+    const body = value as Record<string, unknown>;
+    for (const key of [
+      'mensaje',
+      'message',
+      'detail',
+      'error_description',
+      'errors',
+      'error',
+      'title',
+    ]) {
+      const message = this.serverMessage(body[key], depth + 1);
+      if (message) return message;
+    }
+    return null;
   }
 }

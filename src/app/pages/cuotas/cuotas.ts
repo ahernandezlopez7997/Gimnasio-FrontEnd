@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +8,7 @@ import { Observable } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
 import { UserRole } from '../../models/user-role';
+import { errorMessage } from '../../utils/error-message';
 
 interface FeeRow {
   id: string;
@@ -31,6 +31,9 @@ export class Cuotas {
   readonly memberId = signal('');
   readonly feeId = signal('');
   readonly data = signal<FeeRow[] | null>(null);
+  readonly historyPage = signal(0);
+  readonly historyTotalPages = signal(0);
+  readonly showingHistory = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
@@ -48,16 +51,21 @@ export class Cuotas {
 
   loadPending(): void {
     const period = this.selectedPeriod();
-    if (period) this.run(this.api.getCuotasPendientes(period.month, period.year));
+    if (period) {
+      this.showingHistory.set(false);
+      this.run(this.api.getCuotasPendientes(period.month, period.year));
+    }
   }
 
   generate(): void {
     const period = this.selectedPeriod();
-    if (period)
+    if (period) {
+      this.showingHistory.set(false);
       this.run(
         this.api.generarCuotas(period.month, period.year),
         'Generación de cuotas completada.',
       );
+    }
   }
 
   pay(): void {
@@ -66,6 +74,7 @@ export class Cuotas {
       this.error.set('Introduce un identificador de cuota válido.');
       return;
     }
+    this.showingHistory.set(false);
     this.run(this.api.pagarCuota(id), 'Pago registrado correctamente.');
   }
 
@@ -75,7 +84,36 @@ export class Cuotas {
       this.error.set('Introduce un identificador de socio válido.');
       return;
     }
-    this.run(this.api.getCuotasSocio(id));
+    this.historyPage.set(0);
+    this.showingHistory.set(true);
+    this.loadHistory(id, 0);
+  }
+
+  changeHistoryPage(direction: -1 | 1): void {
+    const id = Number(this.memberId());
+    const nextPage = this.historyPage() + direction;
+    if (!Number.isInteger(id) || id < 1 || nextPage < 0 || nextPage >= this.historyTotalPages()) {
+      return;
+    }
+    this.loadHistory(id, nextPage);
+  }
+
+  private loadHistory(id: number, page: number): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.success.set('');
+    this.api.getCuotasSocio(id, page).subscribe({
+      next: (result) => {
+        this.data.set(this.feeRows(result));
+        this.historyPage.set(result.number);
+        this.historyTotalPages.set(result.totalPages);
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(errorMessage(error, 'No se pudo cargar el historial del socio.'));
+      },
+      complete: () => this.loading.set(false),
+    });
   }
 
   private selectedPeriod(): { month: number; year: number } | null {
@@ -106,11 +144,7 @@ export class Cuotas {
       },
       error: (error: unknown) => {
         this.loading.set(false);
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? `Error del servidor (${error.status}).`
-            : 'No se pudo completar la petición.',
-        );
+        this.error.set(errorMessage(error, 'No se pudo completar la petición.'));
       },
       complete: () => this.loading.set(false),
     });
