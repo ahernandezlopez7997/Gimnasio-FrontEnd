@@ -1,7 +1,8 @@
 /* Estilos de la portada pública: cabecera, presentación y tarjetas de planes/clases. */
 .public-home {
+  --public-gutter: clamp(20px, 7vw, 104px);
   min-height: 100vh;
-  padding: 0 clamp(20px, 7vw, 104px);
+  padding: 0 var(--public-gutter);
   color: var(--app-text-primary);
   background: var(--app-background);
 }
@@ -52,7 +53,17 @@
 }
 
 .public-hero {
-  padding: clamp(55px, 9vw, 110px) 0 55px;
+  display: flex;
+  width: calc(100% + var(--public-gutter) + var(--public-gutter));
+  min-height: clamp(320px, 38vw, 480px);
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 0 48px calc(0px - var(--public-gutter));
+  padding: clamp(48px, 8vw, 100px) var(--public-gutter);
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgb(9 22 47 / 82%) 0%, rgb(9 22 47 / 56%) 52%, rgb(9 22 47 / 18%) 100%),
+    url('/assets/imagen-inicio.jpg') center 55% / cover no-repeat;
 }
 
 .public-hero .eyebrow,
@@ -64,9 +75,14 @@
   letter-spacing: 0.12em;
 }
 
+.public-hero .eyebrow {
+  color: #d6e5ff;
+}
+
 .public-hero h1 {
   max-width: 720px;
   margin: 0;
+  color: #fff;
   font-family: Manrope, sans-serif;
   font-size: clamp(38px, 6vw, 68px);
   letter-spacing: -0.05em;
@@ -74,7 +90,8 @@
 }
 
 .public-hero > p:last-child {
-  color: var(--app-text-secondary);
+  max-width: 600px;
+  color: #f0f4fb;
   font-size: 17px;
 }
 
@@ -97,11 +114,13 @@
 .public-card {
   display: grid;
   gap: 10px;
+  justify-items: center;
   padding: 20px;
   border: 1px solid var(--app-border);
   border-radius: 14px;
   background: var(--app-surface);
   box-shadow: 0 8px 22px rgb(23 39 70 / 10%);
+  text-align: center;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
@@ -136,4 +155,11 @@
 
 .public-error {
   color: var(--app-error-text);
+}
+
+@media (max-width: 620px) {
+  .public-hero {
+    min-height: 320px;
+    background-position: 58% center;
+  }
 }
