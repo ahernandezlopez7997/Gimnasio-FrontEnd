@@ -70,6 +70,47 @@
 @if (error()) {
   <p role="alert">{{ error() }}</p>
 }
+@if (success()) {
+  <p class="api-success" role="status">{{ success() }}</p>
+}
+
+@if (editingId() !== null) {
+  <mat-card class="api-card">
+    <mat-card-header>
+      <mat-card-title>Editar socio</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form class="api-form" (submit)="$event.preventDefault(); guardarEdicion()">
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" [value]="editEmail()" (input)="actualizarEdicion('email', $event)">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="tel" [value]="editPhone()" (input)="actualizarEdicion('telefono', $event)">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Matrícula (opcional)</mat-label>
+          <input matInput [value]="editPlate()" (input)="actualizarEdicion('matricula', $event)">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Plan</mat-label>
+          <mat-select [value]="editPlanId()" (selectionChange)="seleccionarPlan($event.value)">
+            @for (plan of plans(); track plan.id) {
+              <mat-option [value]="plan.id">{{ plan.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <div class="actions">
+          <button mat-flat-button color="primary" type="submit" [disabled]="loading()">
+            Guardar cambios
+          </button>
+          <button mat-stroked-button type="button" (click)="cancelarEdicion()">Cancelar</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}
 
 @if (miembros(); as pagina) {
   <section class="socios-resultados">
@@ -79,39 +120,57 @@
     </div>
 
     <div class="tabla-contenedor">
-      <table>
-        <thead>
-          <tr>
-            <th>DNI</th>
-            <th>Nombre y apellidos</th>
-            <th>Teléfono</th>
-            <th>Matrícula</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (socio of pagina.content; track $index) {
-            <tr>
-              <td>{{ socio['dni'] }}</td>
-              <td>{{ nombreCompleto(socio) }}</td>
-              <td>{{ socio['telefono'] }}</td>
-              <td>{{ socio['matricula'] }}</td>
-              <td>
-                <span
-                  class="estado-socio"
-                  [class.activo]="socio['estado']"
-                  [class.inactivo]="!socio['estado']"
-                >
-                  {{ socio['estado'] ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5">No se encontraron socios.</td>
-            </tr>
-          }
-        </tbody>
+      <table mat-table [dataSource]="pagina.content">
+        <ng-container matColumnDef="dni">
+          <th mat-header-cell *matHeaderCellDef>DNI</th>
+          <td mat-cell *matCellDef="let socio">{{ socio['dni'] }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre y apellidos</th>
+          <td mat-cell *matCellDef="let socio">{{ nombreCompleto(socio) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="telefono">
+          <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+          <td mat-cell *matCellDef="let socio">{{ socio['telefono'] }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="matricula">
+          <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+          <td mat-cell *matCellDef="let socio">{{ socio['matricula'] }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let socio">
+            <span
+              class="estado-socio"
+              [class.activo]="socio['estado']"
+              [class.inactivo]="!socio['estado']"
+            >
+              {{ socio['estado'] ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let socio">
+            <button mat-button type="button" (click)="editar(socio)">Editar</button>
+            @if (role === 'ADMIN') {
+              <button mat-button type="button" (click)="cambiarEstado(socio)">
+                {{ socio['estado'] ? 'Desactivar' : 'Activar' }}
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnasTabla"></tr>
+        <tr mat-row *matRowDef="let socio; columns: columnasTabla"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" colspan="6">No se encontraron socios.</td>
+        </tr>
       </table>
     </div>
 

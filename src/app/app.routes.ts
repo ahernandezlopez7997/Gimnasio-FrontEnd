@@ -61,7 +61,7 @@ export const routes: Routes = [
       {
         path: 'registro',
         loadComponent: () => import('./pages/registro/registro').then((m) => m.Registro),
-        data: { roles: staffRoles},
+        data: { roles: staffRoles },
       },
       { path: '**', redirectTo: 'inicio' },
     ],

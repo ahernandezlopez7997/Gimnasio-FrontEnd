@@ -1,9 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Observable } from 'rxjs';
 import { asRecord, firstValue, recordsFrom, textValue } from '../../models/display-data';
+import { Paginado } from '../../models/paginado';
 import { GymApiService } from '../../services/gym-api.service';
+import { errorMessage } from '../../utils/error-message';
 
 interface DisplayField {
   label: string;
@@ -19,12 +21,14 @@ interface DisplayRow {
 
 @Component({
   selector: 'app-perfil',
-  imports: [MatCardModule],
+  imports: [MatButtonModule, MatCardModule],
   templateUrl: './perfil.html',
 })
 export class Perfil implements OnInit {
   readonly profile = signal<DisplayField[] | null>(null);
   readonly fees = signal<DisplayRow[] | null>(null);
+  readonly feePage = signal(0);
+  readonly feeTotalPages = signal(0);
   readonly reservations = signal<DisplayRow[] | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
@@ -36,10 +40,24 @@ export class Perfil implements OnInit {
   ngOnInit(): void {
     this.error.set('');
     this.run(this.api.getMiPerfil(), (data) => this.profile.set(this.profileFields(data)));
-    this.run(this.api.getMisCuotas(), (data) => this.fees.set(this.feeRows(data)));
+    this.loadMyFees(0);
     this.run(this.api.getMisReservas(), (data) =>
       this.reservations.set(this.reservationRows(data)),
     );
+  }
+
+  changeFeePage(direction: -1 | 1): void {
+    const nextPage = this.feePage() + direction;
+    if (nextPage < 0 || nextPage >= this.feeTotalPages()) return;
+    this.loadMyFees(nextPage);
+  }
+
+  private loadMyFees(page: number): void {
+    this.run(this.api.getMisCuotas(page), (data: Paginado<Record<string, unknown>>) => {
+      this.fees.set(this.feeRows(data));
+      this.feePage.set(data.number);
+      this.feeTotalPages.set(data.totalPages);
+    });
   }
 
   private profileFields(value: unknown): DisplayField[] {
@@ -148,11 +166,7 @@ export class Perfil implements OnInit {
     request.subscribe({
       next: onSuccess,
       error: (error: unknown) => {
-        this.error.set(
-          error instanceof HttpErrorResponse
-            ? `No se pudieron cargar tus datos (${error.status}).`
-            : 'No se pudieron cargar tus datos.',
-        );
+        this.error.set(errorMessage(error, 'No se pudieron cargar tus datos.'));
         this.finishRequest();
       },
       complete: () => this.finishRequest(),

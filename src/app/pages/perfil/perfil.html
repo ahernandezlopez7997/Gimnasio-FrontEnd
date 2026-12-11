@@ -54,6 +54,22 @@
           <p>No hay cuotas para mostrar.</p>
         }
       </div>
+      @if (feeTotalPages() > 1) {
+        <div class="pagination">
+          <button mat-button type="button" [disabled]="feePage() === 0" (click)="changeFeePage(-1)">
+            Anterior
+          </button>
+          <span>Página {{ feePage() + 1 }} de {{ feeTotalPages() }}</span>
+          <button
+            mat-button
+            type="button"
+            [disabled]="feePage() + 1 >= feeTotalPages()"
+            (click)="changeFeePage(1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      }
     </mat-card-content>
   </mat-card>
 }

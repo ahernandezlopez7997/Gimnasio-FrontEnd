@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Paginado } from '../../models/paginado';
+import { Plan } from '../../models/plan';
 import { GymApiService } from '../../services/gym-api.service';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
+import { MatTableModule } from '@angular/material/table';
+import { AuthService } from '../../services/auth.service';
+import { UserRole } from '../../models/user-role';
+import { errorMessage } from '../../utils/error-message';
 
 @Component({
   imports: [
@@ -18,6 +22,7 @@ import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/cor
     MatInputModule,
     MatSelectModule,
     MatDatepickerModule,
+    MatTableModule,
   ],
   providers: [provideNativeDateAdapter(), { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }],
   selector: 'app-socios',
@@ -32,13 +37,37 @@ export class Socios implements OnInit {
   readonly filtroEstado = signal('');
   readonly page = signal(0);
   readonly pageSize = signal(10);
+  readonly columnasTabla = ['dni', 'nombre', 'telefono', 'matricula', 'estado', 'acciones'];
   readonly miembros = signal<Paginado<Record<string, unknown>> | null>(null);
+  readonly plans = signal<Plan[]>([]);
+  readonly role: UserRole | undefined;
+  readonly editingId = signal<number | null>(null);
+  readonly editEmail = signal('');
+  readonly editPhone = signal('');
+  readonly editPlate = signal('');
+  readonly editPlanId = signal<number | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
+  readonly success = signal('');
 
-  constructor(private readonly api: GymApiService) {}
+  constructor(
+    private readonly api: GymApiService,
+    auth: AuthService,
+  ) {
+    this.role = auth.currentUser()?.role;
+  }
+
   ngOnInit(): void {
+    this.loadPlans();
     this.cargarSocios();
+  }
+
+  private loadPlans(): void {
+    this.api.getPlanes().subscribe({
+      next: (plans) => this.plans.set(plans),
+      error: (error: unknown) =>
+        this.error.set(errorMessage(error, 'No se pudieron cargar los planes para editar.')),
+    });
   }
 
   cargarSocios(): void {
@@ -72,11 +101,7 @@ export class Socios implements OnInit {
         next: (respuesta) => this.miembros.set(respuesta),
         error: (error: unknown) => {
           this.loading.set(false);
-          this.error.set(
-            error instanceof HttpErrorResponse
-              ? `No se pudieron cargar los socios (${error.status})`
-              : 'No se pudieron cargar los socios',
-          );
+          this.error.set(errorMessage(error, 'No se pudieron cargar los socios.'));
         },
         complete: () => this.loading.set(false),
       });
@@ -101,6 +126,110 @@ export class Socios implements OnInit {
   actualizarFechaAlta(event: MatDatepickerInputEvent<Date>): void {
     this.filtroFechaAlta.set(event.value);
   }
+
+  editar(socio: Record<string, unknown>): void {
+    const id = Number(socio['id']);
+    if (!Number.isInteger(id) || id < 1) {
+      this.error.set('No se pudo identificar al socio que quieres editar.');
+      return;
+    }
+
+    const planNombre = socio['plan'];
+    const plan = this.plans().find((item) => item.nombre === planNombre);
+    this.editingId.set(id);
+    this.editEmail.set(typeof socio['email'] === 'string' ? socio['email'] : '');
+    this.editPhone.set(String(socio['telefono'] ?? ''));
+    this.editPlate.set(typeof socio['matricula'] === 'string' ? socio['matricula'] : '');
+    this.editPlanId.set(plan?.id ?? null);
+    this.error.set('');
+    this.success.set('');
+  }
+
+  actualizarEdicion(
+    campo: 'email' | 'telefono' | 'matricula',
+    event: Event,
+  ): void {
+    const value = (event.target as HTMLInputElement).value;
+    if (campo === 'email') this.editEmail.set(value);
+    if (campo === 'telefono') this.editPhone.set(value);
+    if (campo === 'matricula') this.editPlate.set(value);
+  }
+
+  seleccionarPlan(idPlan: number): void {
+    this.editPlanId.set(idPlan);
+  }
+
+  cancelarEdicion(): void {
+    this.editingId.set(null);
+    this.error.set('');
+  }
+
+  guardarEdicion(): void {
+    const id = this.editingId();
+    const email = this.editEmail().trim();
+    const telefono = Number(this.editPhone());
+    const matricula = this.editPlate().trim().toUpperCase();
+    const idPlan = this.editPlanId();
+
+    if (!id) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.error.set('Introduce un correo electrónico válido.');
+      return;
+    }
+    if (!Number.isInteger(telefono) || telefono < 100000000 || telefono > 999999999) {
+      this.error.set('Introduce un teléfono de 9 cifras.');
+      return;
+    }
+    if (matricula && !/^\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}$/.test(matricula)) {
+      this.error.set('La matrícula debe tener el formato 1234BCD.');
+      return;
+    }
+    if (idPlan === null || !Number.isInteger(idPlan) || idPlan < 1) {
+      this.error.set('Selecciona un plan.');
+      return;
+    }
+
+    this.loading.set(true);
+    this.error.set('');
+    this.success.set('');
+    this.api.modificarSocio(id, { email, telefono, matricula: matricula || null, idPlan }).subscribe({
+      next: () => {
+        this.success.set('Los datos del socio se han actualizado.');
+        this.editingId.set(null);
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(errorMessage(error, 'No se pudo actualizar el socio.'));
+      },
+      complete: () => {
+        this.loading.set(false);
+        this.cargarSocios();
+      },
+    });
+  }
+
+  cambiarEstado(socio: Record<string, unknown>): void {
+    const id = Number(socio['id']);
+    if (this.role !== 'ADMIN' || !Number.isInteger(id) || id < 1) return;
+
+    const nuevoEstado = socio['estado'] !== true;
+    this.loading.set(true);
+    this.error.set('');
+    this.success.set('');
+    this.api.cambiarEstadoSocio(id, nuevoEstado).subscribe({
+      next: () =>
+        this.success.set(nuevoEstado ? 'El socio se ha activado.' : 'El socio se ha desactivado.'),
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(errorMessage(error, 'No se pudo cambiar el estado del socio.'));
+      },
+      complete: () => {
+        this.loading.set(false);
+        this.cargarSocios();
+      },
+    });
+  }
+
   nombreCompleto(socio: Record<string, unknown>): string {
     const usuario = socio['usuario'];
     const datosUsuario: Record<string, unknown> =
