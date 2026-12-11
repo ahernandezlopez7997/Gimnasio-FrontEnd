@@ -6,7 +6,7 @@
   flex-direction: column;
   padding: 20px 14px;
   color: #e8eefb;
-  background: #142442;
+  background: var(--app-brand-dark);
 }
 
 .brand {
@@ -26,7 +26,7 @@
   height: 36px;
   place-items: center;
   border-radius: 10px;
-  background: #2b579b;
+  background: var(--app-brand-medium);
 }
 
 .brand-mark img {
@@ -43,7 +43,7 @@
 
 nav { display: grid; gap: 5px; }
 nav a { justify-content: flex-start; color: #d7e1f3; }
-nav a.active-link { color: white; background: #2a4d87; }
+nav a.active-link { color: white; background: var(--app-brand-medium); }
 
 @media (max-width: 760px) {
   .sidebar { position: static; height: auto; padding: 10px; }

@@ -2,8 +2,8 @@
 .public-home {
   min-height: 100vh;
   padding: 0 clamp(20px, 7vw, 104px);
-  color: #172746;
-  background: #f5f7fb;
+  color: var(--app-text-primary);
+  background: var(--app-background);
 }
 
 .public-header {
@@ -11,14 +11,14 @@
   min-height: 78px;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e6eaf1;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #172746;
+  color: var(--app-text-primary);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-decoration: none;
@@ -30,8 +30,8 @@
   height: 36px;
   place-items: center;
   border-radius: 11px;
-  color: #fff;
-  background: #264b89;
+  color: var(--app-surface);
+  background: var(--app-brand-medium);
 }
 
 .brand-mark img {
@@ -44,8 +44,8 @@
   padding: 10px 15px;
   border: 0;
   border-radius: 9px;
-  color: #fff;
-  background: #2857a4;
+  color: var(--app-surface);
+  background: var(--app-primary);
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -58,7 +58,7 @@
 .public-hero .eyebrow,
 .public-heading .eyebrow {
   margin: 0 0 10px;
-  color: #4069ad;
+  color: var(--app-primary-muted);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -74,7 +74,7 @@
 }
 
 .public-hero > p:last-child {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 17px;
 }
 
@@ -98,9 +98,16 @@
   display: grid;
   gap: 10px;
   padding: 20px;
-  border: 1px solid #e6eaf1;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--app-surface);
+  box-shadow: 0 8px 22px rgb(23 39 70 / 10%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.public-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgb(23 39 70 / 14%);
 }
 
 .public-card h3,
@@ -109,12 +116,12 @@
 }
 
 .public-card strong {
-  color: #2857a4;
+  color: var(--app-primary);
   font-size: 24px;
 }
 
 .public-card strong small {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 13px;
   font-weight: 500;
 }
@@ -123,10 +130,10 @@
 .public-card p,
 .empty-state,
 .public-error {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
 .public-error {
-  color: #b42318;
+  color: var(--app-error-text);
 }

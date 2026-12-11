@@ -10,23 +10,23 @@
 
 .income-table th, .income-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #e8edf5;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .income-table th {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 11px;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
 
 .income-table td {
-  color: #34445f;
+  color: var(--app-text-body);
   font-size: 13px;
 }
 
 .income-table td:last-child {
-  color: #17653a;
+  color: var(--app-success-text);
   font-weight: 700;
 }
 

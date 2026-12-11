@@ -1,5 +1,5 @@
 .page-heading p:not(.eyebrow) {
-  color: #65728a;
+  color: var(--app-text-secondary);
 }
 
 mat-form-field {

@@ -5,13 +5,13 @@
   justify-content: flex-end;
   gap: 16px;
   padding: 0 28px;
-  border-bottom: 1px solid #e6eaf1;
+  border-bottom: 1px solid var(--app-border);
   background: white;
-  color: #52617a;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
-.mobile-brand { display: none; margin-right: auto; color: #172746; font-weight: 800; }
+.mobile-brand { display: none; margin-right: auto; color: var(--app-text-primary); font-weight: 800; }
 
 @media (max-width: 760px) {
   .topbar { min-height: 56px; padding: 0 14px; }

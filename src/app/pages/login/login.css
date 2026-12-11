@@ -7,7 +7,7 @@
   display: grid;
   min-height: 100vh;
   grid-template-columns: minmax(0, 1.08fr) minmax(460px, 1fr);
-  background: #fff;
+  background: var(--app-background);
 }
 
 /* Imagen y mensajes de marca del panel izquierdo. */
@@ -119,13 +119,17 @@
 
 .login-panel {
   display: grid;
-  min-height: 100vh;
   place-items: center;
   padding: 48px 40px;
 }
 
 .login-content {
   width: min(100%, 430px);
+  padding: 38px;
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-surface);
+  box-shadow: 0 15px 50px #13274a14;
 }
 
 /* Campos, validación y botón de envío. */
@@ -150,15 +154,6 @@
 }
 
 .login-form mat-form-field { width: 100%; }
-
-.login-form label {
-  margin-top: 1px;
-  color: #34445f;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 
 .login-form input {
   width: 100%;
@@ -188,7 +183,7 @@
   margin-top: -1px;
   padding: 0;
   border: 0;
-  color: #315eb0;
+  color: var(--app-primary);
   background: none;
   cursor: pointer;
   font-size: 11px;
@@ -203,7 +198,7 @@
   border: 0;
   border-radius: 11px;
   color: white;
-  background: #2456b7;
+  background: var(--app-primary);
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -212,7 +207,7 @@
 
 .primary-button:not(:disabled):hover {
   transform: translateY(-1px);
-  background: #19479f;
+  background: var(--app-primary-hover);
 }
 
 .primary-button:disabled {
@@ -234,14 +229,18 @@
 
 .login-notice {
   margin: 11px 0 0;
-  color: #536884;
-  font-size: 11px;
+  color: var(--app-text-body);
+  font-size: 12px;
   line-height: 1.5;
+}
+
+.login-notice-error {
+  color: var(--app-error-text);
 }
 
 .field-error {
   margin-top: -6px;
-  color: #b42318;
+  color: var(--app-error-text);
   font-size: 11px;
 }
 
@@ -267,7 +266,7 @@
   /* En pantallas pequeñas se oculta la imagen y el formulario ocupa toda la vista. */
   .login-page {
     display: block;
-    background: #f5f7fb;
+    background: var(--app-background);
   }
 
   .login-story {
@@ -281,10 +280,6 @@
 
   .login-content {
     padding: 25px 22px;
-    border: 1px solid #edf0f5;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 15px 50px rgb(19 39 74 / 7%);
   }
 
   .brand-mobile {

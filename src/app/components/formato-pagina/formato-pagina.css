@@ -1,5 +1,5 @@
 :host { display: block; min-height: 100vh; }
-.workspace { min-height: 100vh; display: grid; grid-template-columns: 245px minmax(0, 1fr); background: #f5f7fb; }
+.workspace { min-height: 100vh; display: grid; grid-template-columns: 245px minmax(0, 1fr); background: var(--app-background); }
 .main-area { min-width: 0; }
 .page-content { width: min(100%, 1400px); margin: 0 auto; padding: 28px; }
 

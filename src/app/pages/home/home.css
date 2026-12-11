@@ -4,13 +4,13 @@
 
 .page-heading h1 {
   margin: 0;
-  color: #172746;
+  color: var(--app-text-primary);
   font-family: Manrope, sans-serif;
 }
 
 .eyebrow {
   margin: 0 0 6px;
-  color: #4069ad;
+  color: var(--app-primary-muted);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .12em;
@@ -28,32 +28,32 @@
   gap: 8px;
   min-width: 0;
   padding: 18px;
-  border: 1px solid #e6edf7;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .stat-label {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
 }
 
 .stat-card strong {
-  color: #2857a4;
+  color: var(--app-primary);
   font-size: 27px;
   line-height: 1.1;
 }
 
 .stat-card strong small {
-  color: #8995a8;
+  color: var(--app-text-muted);
   font-size: 16px;
   font-weight: 500;
 }
 
 .stat-note, .activity-heading span {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
 
@@ -74,7 +74,7 @@
 .today-activity + .today-activity {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid #edf1f7;
+  border-top: 1px solid var(--app-border);
 }
 
 .activity-heading {
@@ -86,7 +86,7 @@
 }
 
 .activity-heading strong {
-  color: #172746;
+  color: var(--app-text-primary);
   font-size: 14px;
 }
 
@@ -94,7 +94,7 @@
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: #eaf0f8;
+  background: var(--app-primary-soft);
 }
 
 .occupancy-track span {
@@ -110,23 +110,23 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 0;
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
 .home-occupancy strong {
-  color: #172746;
+  color: var(--app-text-primary);
   font-size: 36px;
 }
 
 .home-occupancy strong span {
-  color: #8995a8;
+  color: var(--app-text-muted);
   font-size: 20px;
   font-weight: 500;
 }
 
 .empty-state {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 

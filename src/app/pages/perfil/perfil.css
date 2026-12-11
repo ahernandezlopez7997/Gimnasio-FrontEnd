@@ -7,13 +7,13 @@
 
 .profile-details dt {
   margin-bottom: 5px;
-  color: #78859a;
+  color: var(--app-text-muted);
   font-size: 12px;
 }
 
 .profile-details dd {
   margin: 0;
-  color: #172746;
+  color: var(--app-text-primary);
   font-size: 14px;
   font-weight: 600;
 }
@@ -31,7 +31,7 @@
 }
 
 .record-item + .record-item {
-  border-top: 1px solid #edf1f7;
+  border-top: 1px solid var(--app-border);
 }
 
 .record-item > div {
@@ -44,13 +44,13 @@
 
 .record-item strong {
   display: block;
-  color: #172746;
+  color: var(--app-text-primary);
   font-size: 14px;
   line-height: 1.4;
 }
 
 .record-item span {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
 
@@ -64,8 +64,8 @@
   flex-shrink: 0;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #edf4ff;
-  color: #2857a4 !important;
+  background: var(--app-primary-soft);
+  color: var(--app-primary) !important;
   white-space: nowrap;
 }
 

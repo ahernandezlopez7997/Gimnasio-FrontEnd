@@ -2,10 +2,39 @@
 @import '@angular/material/prebuilt-themes/azure-blue.css';
 
 :root {
+  --app-brand-dark: #142442;
+  --app-brand-medium: #264b89;
+  --app-primary: #2857a4;
+  --app-primary-hover: #1b376a;
+  --app-primary-muted: #4069ad;
+  --app-primary-soft: #edf3ff;
+  --app-background: #f5f7fb;
+  --app-surface: #fff;
+  --app-text-primary: #172746;
+  --app-text-body: #34445f;
+  --app-text-secondary: #65728a;
+  --app-text-muted: #8290a6;
+  --app-border: #e6eaf1;
+  --app-border-strong: #cbd9ee;
+  --app-success-text: #17653a;
+  --app-success-surface: #e9f8ef;
+  --app-error-text: #9f1d16;
+  --app-error-surface: #fff0ef;
+  --app-card-shadow: 0 4px 14px rgb(23 39 70 / 5%);
+
+  --mat-sys-primary: var(--app-primary);
+  --mat-sys-on-primary: var(--app-surface);
+  --mat-sys-primary-container: var(--app-primary-soft);
+  --mat-sys-on-primary-container: var(--app-brand-dark);
+  --mat-sys-surface: var(--app-surface);
+  --mat-sys-on-surface: var(--app-text-primary);
+  --mat-sys-outline: var(--app-border-strong);
+  --mat-sys-outline-variant: var(--app-border);
+
   color-scheme: light;
   font-family: 'DM Sans', sans-serif;
-  color: #172746;
-  background: #f5f7fb;
+  color: var(--app-text-primary);
+  background: var(--app-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,6 +51,15 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  color: var(--app-text-primary);
+  background: var(--app-background);
+}
+
+.mat-mdc-card {
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  box-shadow: var(--app-card-shadow);
 }
 
 button,
@@ -39,32 +77,32 @@ button {
 }
 
 ::selection {
-  color: #fff;
-  background: #2f65d5;
+  color: var(--app-surface);
+  background: var(--app-primary);
 }
 
 .page-heading { margin: 0 0 22px; }
-.page-heading h1 { margin: 0; color: #172746; font-family: Manrope, sans-serif; }
-.page-heading > p:not(.eyebrow) { color: #65728a; }
-.eyebrow { margin: 0 0 6px; color: #4069ad; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.page-heading h1 { margin: 0; color: var(--app-text-primary); font-family: Manrope, sans-serif; }
+.page-heading > p:not(.eyebrow) { color: var(--app-text-secondary); }
+.eyebrow { margin: 0 0 6px; color: var(--app-primary-muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
 .forms-grid, .activity-grid, .plan-grid, .access-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; margin-top: 20px; }
 .forms-grid mat-card, .activity-grid mat-card, .plan-grid mat-card, .access-grid mat-card { min-width: 0; }
 .full-width { width: 100%; }
 .form-row, .actions, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .form-row mat-form-field { flex: 1 1 150px; }
 .result-card { margin-top: 20px; }
-mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; border-radius: 8px; color: #e8eefb; background: #142442; white-space: pre-wrap; overflow-wrap: anywhere; }
-.price { color: #2857a4; font-size: 24px; font-weight: 700; }
-.price small { color: #65728a; font-size: 13px; font-weight: 400; }
+mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; border-radius: 8px; color: #e8eefb; background: var(--app-brand-dark); white-space: pre-wrap; overflow-wrap: anywhere; }
+.price { color: var(--app-primary); font-size: 24px; font-weight: 700; }
+.price small { color: var(--app-text-secondary); font-size: 13px; font-weight: 400; }
 @media (max-width: 560px) { .form-row, .actions { align-items: stretch; flex-direction: column; } }
 
 .api-card,
 .api-result {
   margin-top: 20px;
   padding: 22px;
-  border: 1px solid #e6eaf1;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .api-card h2,
@@ -74,7 +112,7 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
 
 .api-card p,
 .section-preview > p {
-  color: #65728a;
+  color: var(--app-text-secondary);
   line-height: 1.6;
 }
 
@@ -83,9 +121,9 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
   gap: 9px;
   margin: 20px 0;
   padding: 18px;
-  border: 1px solid #e6eaf1;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .api-form label {
@@ -100,10 +138,10 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
   min-width: 120px;
   min-height: 40px;
   padding: 9px 11px;
-  border: 1px solid #d6deeb;
+  border: 1px solid var(--app-border-strong);
   border-radius: 8px;
-  color: #172746;
-  background: #fff;
+  color: var(--app-text-primary);
+  background: var(--app-surface);
   font: inherit;
 }
 
@@ -120,7 +158,7 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
 
 .api-form > p {
   margin: 0;
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
 
@@ -131,13 +169,13 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
 }
 
 .secondary-action {
-  color: #2857a4;
-  background: #edf3ff;
+  color: var(--app-primary);
+  background: var(--app-primary-soft);
 }
 
 .api-form small,
 .api-state {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
 
@@ -148,13 +186,13 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
 }
 
 .api-error {
-  color: #9f1d16;
-  background: #fff0ef;
+  color: var(--app-error-text);
+  background: var(--app-error-surface);
 }
 
 .api-success {
-  color: #17653a;
-  background: #e9f8ef;
+  color: var(--app-success-text);
+  background: var(--app-success-surface);
 }
 
 .api-result pre {
@@ -163,7 +201,7 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
   padding: 15px;
   border-radius: 9px;
   color: #e8eefb;
-  background: #142442;
+  background: var(--app-brand-dark);
   font-size: 12px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -182,9 +220,9 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
   justify-content: space-between;
   gap: 16px;
   padding: 15px 18px;
-  border: 1px solid #e6eaf1;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--app-surface);
 }
 
 .activity-item div {
@@ -194,7 +232,7 @@ mat-card-content pre, pre { max-width: 100%; overflow: auto; padding: 16px; bord
 
 .activity-item span,
 .activity-item small {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 12px;
 }
 

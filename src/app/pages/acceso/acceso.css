@@ -6,20 +6,20 @@
 }
 
 .occupancy-total strong {
-  color: #172746;
+  color: var(--app-text-primary);
   font-size: 36px;
   line-height: 1;
 }
 
 .occupancy-total strong span {
-  color: #8290a6;
+  color: var(--app-text-muted);
   font-size: 20px;
   font-weight: 500;
 }
 
 .occupancy-total > span,
 .occupancy-caption {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 13px;
 }
 
@@ -27,14 +27,14 @@
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
-  background: #eaf0f8;
+  background: var(--app-primary-soft);
 }
 
 .occupancy-track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #3b71d9;
+  background: var(--app-primary);
   transition: width 180ms ease;
 }
 

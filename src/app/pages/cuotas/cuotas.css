@@ -10,19 +10,19 @@
 
 .fees-table th, .fees-table td {
   padding: 13px 15px;
-  border-bottom: 1px solid #e8edf5;
+  border-bottom: 1px solid var(--app-border);
   white-space: nowrap;
 }
 
 .fees-table th {
-  color: #65728a;
+  color: var(--app-text-secondary);
   font-size: 11px;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
 
 .fees-table td {
-  color: #34445f;
+  color: var(--app-text-body);
   font-size: 13px;
 }
 
@@ -34,8 +34,8 @@
   display: inline-block;
   padding: 4px 9px;
   border-radius: 999px;
-  background: #edf4ff;
-  color: #2857a4;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
   font-size: 11px;
 }
 
