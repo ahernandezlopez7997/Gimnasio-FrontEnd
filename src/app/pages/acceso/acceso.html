@@ -9,6 +9,24 @@
 @if (success()) {
   <p class="api-success" role="status">{{ success() }}</p>
 }
+@if (entryDecision(); as decision) {
+  <div
+    class="entry-decision"
+    [class.allowed]="decision.state === 'allowed'"
+    [class.denied]="decision.state === 'denied'"
+    [class.unknown]="decision.state === 'unknown'"
+    [attr.role]="decision.state === 'denied' ? 'alert' : 'status'"
+  >
+    <strong>
+      @switch (decision.state) {
+        @case ('allowed') { Acceso permitido }
+        @case ('denied') { Acceso denegado }
+        @default { Resultado de la entrada }
+      }
+    </strong>
+    <p>{{ decision.message }}</p>
+  </div>
+}
 <div class="access-grid">
   <mat-card>
     <mat-card-header>
@@ -35,9 +53,9 @@
         <p>Pulsa actualizar para consultar el aforo.</p>
       }
     </mat-card-content>
-    <mat-card-actions>
-      <button mat-stroked-button type="button" (click)="loadAforo()">Actualizar aforo</button>
-    </mat-card-actions>
+<!--    <mat-card-actions>-->
+<!--      <button mat-stroked-button type="button" (click)="loadAforo()">Actualizar aforo</button>-->
+<!--    </mat-card-actions>-->
   </mat-card>
   <mat-card>
     <mat-card-header>
@@ -51,7 +69,7 @@
     </mat-card-content>
     <mat-card-actions>
       <button mat-flat-button color="primary" type="button" (click)="register('entrada')">Registrar entrada</button>
-      <button mat-button type="button" (click)="register('salida')">Registrar salida</button>
+      <button mat-flat-button color="primary "type="button" (click)="register('salida')">Registrar salida</button>
     </mat-card-actions>
   </mat-card>
 </div>
