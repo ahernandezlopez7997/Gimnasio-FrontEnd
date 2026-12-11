@@ -1,3 +1,8 @@
+.registration-forms {
+  display: grid;
+  gap: 18px;
+}
+
 .member-form {
   display: grid;
   gap: 8px;

@@ -1,13 +1,14 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Observable } from 'rxjs';
-import { Plan } from '../../models/plan';
+import { AuthService } from '../../services/auth.service';
 import { GymApiService } from '../../services/gym-api.service';
 import { errorMessage } from '../../utils/error-message';
+import { RegistroPersonal } from './registro-personal';
 
 interface CreateMemberForm {
   dni: string;
@@ -23,13 +24,13 @@ interface CreateMemberForm {
 }
 
 @Component({
-  imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, RegistroPersonal],
   selector: 'app-registro',
   styleUrl: './registro.css',
   templateUrl: './registro.html',
 })
-export class Registro implements OnInit {
-  readonly plans = signal<Plan[]>([]);
+export class Registro {
+  readonly currentUser = inject(AuthService).currentUser;
   readonly createForm = signal<CreateMemberForm>({
     dni: '',
     telefono: '',
@@ -43,16 +44,10 @@ export class Registro implements OnInit {
     idPlan: null,
   });
   readonly loading = signal(false);
-  readonly loadingPlans = signal(false);
-  readonly plansLoadFailed = signal(false);
   readonly error = signal('');
   readonly success = signal('');
 
   constructor(private readonly api: GymApiService) {}
-
-  ngOnInit(): void {
-    this.loadPlans();
-  }
 
   updateCreateForm(
     field: Exclude<keyof CreateMemberForm, 'idPlan'>,
@@ -96,21 +91,6 @@ export class Registro implements OnInit {
       idPlan: form.idPlan,
     };
     this.runAction(this.api.crearSocio(body), 'Socio creado correctamente.');
-  }
-
-  private loadPlans(): void {
-    this.loadingPlans.set(true);
-    this.plansLoadFailed.set(false);
-    this.error.set('');
-    this.api.getPlanes().subscribe({
-      next: (plans) => this.plans.set(plans),
-      error: (error: unknown) => {
-        this.loadingPlans.set(false);
-        this.plansLoadFailed.set(true);
-        this.error.set(errorMessage(error, 'No se pudieron cargar los planes.'));
-      },
-      complete: () => this.loadingPlans.set(false),
-    });
   }
 
   private runAction(request: Observable<unknown>, message: string): void {

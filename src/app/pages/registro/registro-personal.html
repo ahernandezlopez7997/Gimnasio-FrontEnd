@@ -1,0 +1,53 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Alta de cuenta administrativa</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (error()) {
+      <p class="api-error" role="alert">{{ error() }}</p>
+    }
+    @if (success()) {
+      <p class="api-success" role="status">{{ success() }}</p>
+    }
+    <form class="member-form" [formGroup]="form" #staffForm="ngForm" (ngSubmit)="createStaff(staffForm)">
+      <div class="form-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput required type="text" autocomplete="given-name" formControlName="nombre">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Apellidos</mat-label>
+          <input matInput required type="text" autocomplete="family-name" formControlName="apellidos">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre de usuario</mat-label>
+          <input matInput required type="text" autocomplete="username" formControlName="username">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput required type="email" autocomplete="email" formControlName="email">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput required type="password" autocomplete="new-password" formControlName="password">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Confirmar contraseña</mat-label>
+          <input matInput required type="password" autocomplete="new-password" formControlName="confirmPassword">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Rol</mat-label>
+          <mat-select required placeholder="Selecciona un rol" formControlName="rol">
+            <mat-option value="RECEPCION">Recepción</mat-option>
+            <mat-option value="ADMIN">Admin</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="form-actions">
+        <button mat-flat-button color="primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Creando cuenta…' : 'Crear cuenta' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
