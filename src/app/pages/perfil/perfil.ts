@@ -1,7 +1,8 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
+import { Actividad } from '../../models/actividad';
 import { asRecord, firstValue, recordsFrom, textValue } from '../../models/display-data';
 import { Paginado } from '../../models/paginado';
 import { GymApiService } from '../../services/gym-api.service';
@@ -17,12 +18,14 @@ interface DisplayRow {
   detail: string;
   paymentDate?: string;
   status: string;
+  finished?: boolean;
 }
 
 @Component({
   selector: 'app-perfil',
   imports: [MatButtonModule, MatCardModule],
   templateUrl: './perfil.html',
+  styleUrl: './perfil.css',
 })
 export class Perfil implements OnInit {
   readonly profile = signal<DisplayField[] | null>(null);
@@ -41,8 +44,24 @@ export class Perfil implements OnInit {
     this.error.set('');
     this.run(this.api.getMiPerfil(), (data) => this.profile.set(this.profileFields(data)));
     this.loadMyFees(0);
-    this.run(this.api.getMisReservas(), (data) =>
-      this.reservations.set(this.reservationRows(data)),
+    this.run(
+      this.api.getMisReservas().pipe(
+        switchMap((data) => {
+          if (!this.reservationsNeedActivityLookup(data)) {
+            return of(this.reservationRows(data));
+          }
+          return this.api.getActividades().pipe(
+            map((activities) => this.reservationRows(data, activities)),
+            catchError((error: unknown) => {
+              this.error.set(
+                errorMessage(error, 'No se pudieron cargar las fechas de las actividades.'),
+              );
+              return of(this.reservationRows(data));
+            }),
+          );
+        }),
+      ),
+      (data) => this.reservations.set(data),
     );
   }
 
@@ -111,21 +130,76 @@ export class Perfil implements OnInit {
     });
   }
 
-  private reservationRows(value: unknown): DisplayRow[] {
+  private reservationRows(value: unknown, activities: Actividad[] = []): DisplayRow[] {
+    const activitiesById = new Map(activities.map((activity) => [activity.id, activity]));
     return recordsFrom(value).map((record) => {
-      const activity = asRecord(firstValue(record, 'actividad'));
+      const rawActivity = firstValue(record, 'actividad', 'actividadDirigida', 'clase');
+      const activity = asRecord(rawActivity);
+      const idValue =
+        firstValue(activity, 'id', 'idActividad', 'actividadId', 'id_actividad', 'actividad_id') ??
+        firstValue(record, 'idActividad', 'actividadId', 'id_actividad', 'actividad_id');
+      const id = typeof idValue === 'number' ? idValue : Number(idValue);
+      const activityDetails =
+        Number.isInteger(id) && id > 0 ? activitiesById.get(id) : undefined;
+      const activityDate =
+        firstValue(
+          activity,
+          'fechaHora',
+          'fechaHoraInicio',
+          'fecha_hora',
+          'fecha_hora_inicio',
+          'fecha',
+        ) ??
+        firstValue(
+          record,
+          'fechaHoraActividad',
+          'fecha_hora_actividad',
+          'fechaActividad',
+          'fechaHora',
+          'fecha_hora',
+        ) ??
+        activityDetails?.fechaHora;
+      const timestamp = Date.parse(textValue(activityDate, ''));
+      const finished = Number.isFinite(timestamp) && timestamp < Date.now();
       return {
         title: textValue(
           firstValue(activity, 'nombre') ??
-            firstValue(record, 'nombreActividad', 'actividadNombre'),
-          'Actividad reservada: ',
+            firstValue(record, 'nombreActividad', 'actividadNombre') ??
+            activityDetails?.nombre ??
+            (typeof rawActivity === 'string' ? rawActivity : undefined),
+          'Actividad reservada',
         ),
-        detail: textValue(
-          firstValue(record, 'fechaHora', 'fecha', 'fechaReserva') ??
-            firstValue(activity, 'fechaHora'),
-        ),
-        status: textValue(firstValue(record, 'estado', 'status'), 'Confirmada'),
+        detail: textValue(activityDate),
+        status: finished ? 'Finalizada' : textValue(firstValue(record, 'estado', 'status'), 'Confirmada'),
+        finished,
       };
+    });
+  }
+
+  private reservationsNeedActivityLookup(value: unknown): boolean {
+    return recordsFrom(value).some((record) => {
+      const activity = asRecord(firstValue(record, 'actividad', 'actividadDirigida', 'clase'));
+      const id =
+        firstValue(activity, 'id', 'idActividad', 'actividadId', 'id_actividad', 'actividad_id') ??
+        firstValue(record, 'idActividad', 'actividadId', 'id_actividad', 'actividad_id');
+      const activityDate =
+        firstValue(
+          activity,
+          'fechaHora',
+          'fechaHoraInicio',
+          'fecha_hora',
+          'fecha_hora_inicio',
+          'fecha',
+        ) ??
+        firstValue(
+          record,
+          'fechaHoraActividad',
+          'fecha_hora_actividad',
+          'fechaActividad',
+          'fechaHora',
+          'fecha_hora',
+        );
+      return id !== undefined && !textValue(activityDate, '');
     });
   }
 

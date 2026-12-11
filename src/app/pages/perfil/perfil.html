@@ -86,7 +86,9 @@
             <div>
               <dt><strong>{{ reservation.title }}</strong></dt>
               <dd><span>{{ reservation.detail }}</span></dd>
-              <span class="record-status">Estado: {{ reservation.status }}</span>
+              <span class="record-status" [class.record-status--finished]="reservation.finished">
+                Estado: {{ reservation.status }}
+              </span>
             </div>
 
           </article>

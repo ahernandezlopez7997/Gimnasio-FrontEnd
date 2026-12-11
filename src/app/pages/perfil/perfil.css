@@ -20,6 +20,7 @@
 
 .record-list {
   display: grid;
+  gap: 14px;
 }
 
 .record-item {
@@ -27,11 +28,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 14px 0;
-}
-
-.record-item + .record-item {
-  border-top: 1px solid var(--app-border);
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
 }
 
 .record-item > div {
@@ -67,6 +67,11 @@
   background: var(--app-primary-soft);
   color: var(--app-primary) !important;
   white-space: nowrap;
+}
+
+.record-status--finished {
+  color: var(--app-error-text) !important;
+  background: var(--app-error-surface);
 }
 
 @media (max-width: 500px) {
