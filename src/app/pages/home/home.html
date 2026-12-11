@@ -4,15 +4,77 @@
 </header>
 
 @if (role() === 'SOCIO') {
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Tu espacio FitZone</mat-card-title>
-    </mat-card-header>
-    <mat-card-content><p>Desde el menú puedes consultar tus datos, ver planes y reservar una actividad.</p>
-    </mat-card-content>
-    <mat-card-actions><a mat-flat-button color="primary" routerLink="/app/actividades">Ver actividades</a>
-    </mat-card-actions>
-  </mat-card>
+  <section class="member-home">
+    <article class="member-hero">
+      <img src="/assets/imagen-inicio.jpg" alt="Entrenamiento en la sala de FitZone">
+      <div class="member-hero-content">
+        <p class="eyebrow">FITZONE</p>
+        <h2>Bienvenido/a, {{ user?.name }}</h2>
+        <p>Tus reservas de hoy y tu entrenamiento, en un solo lugar.</p>
+      </div>
+    </article>
+
+    <mat-card class="member-reservation">
+      <mat-card-header>
+        <mat-card-title>Actividades reservadas</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (reservationsLoading()) {
+          <p class="empty-state" role="status">Cargando tus reservas…</p>
+        } @else {
+          @if (reservationsError()) {
+            <p class="api-error" role="alert">{{ reservationsError() }}</p>
+          }
+          @for (reservation of todayUpcomingReservations(); track reservation.id ?? reservation.fechaHora) {
+            <article class="reserved-activity">
+              <div class="reserved-activity-main">
+                <strong>{{ reservation.nombre || 'Actividad reservada' }}</strong>
+                @if (reservation.fechaHora) {
+                  <span>{{ reservation.fechaHora | date:'EEEE d MMMM, HH:mm':'':'es-ES' }}</span>
+                }
+                @if (reservation.sala) {
+                  <span>Sala {{ reservation.sala }}</span>
+                }
+              </div>
+              <span class="reservation-status">{{ reservation.estado }}</span>
+            </article>
+          } @empty {
+            @if (!reservationsError()) {
+              <p class="empty-state">No tienes actividades reservadas para hoy.</p>
+            }
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="member-reservation">
+      <mat-card-header>
+        <mat-card-title>Actividades finalizadas</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (reservationsLoading()) {
+          <p class="empty-state" role="status">Cargando tu actividad…</p>
+        } @else {
+          @for (activity of todayFinishedActivities(); track activity.id ?? activity.fechaHora) {
+            <article class="reserved-activity">
+              <div class="reserved-activity-main">
+                <strong>{{ activity.nombre || 'Actividad' }}</strong>
+                @if (activity.fechaHora) {
+                  <span>{{ activity.fechaHora | date:'EEEE d MMMM, HH:mm':'':'es-ES' }}</span>
+                }
+                @if (activity.sala) {
+                  <span>Sala {{ activity.sala }}</span>
+                }
+              </div>
+              <span class="reservation-status reservation-status--finished">Clase finalizada</span>
+            </article>
+          } @empty {
+            <p class="empty-state">Aún no tienes actividades reservadas que hayan finalizado hoy.</p>
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
 } @else {
   <section class="dashboard-stats" aria-label="Resumen del gimnasio">
     <article class="stat-card">

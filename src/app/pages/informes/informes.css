@@ -1,3 +1,100 @@
+.report-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.report-filter-card,
+.income-chart-card {
+  height: 210px;
+}
+
+.report-filter-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+}
+
+.report-filter-card mat-form-field {
+  width: 100%;
+}
+
+.income-chart-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  width: 100%;
+}
+
+.income-chart-card .mat-mdc-card-content {
+  flex: 1;
+  min-height: 0;
+  padding-top: 0;
+}
+
+.chart-scroll {
+  height: 100%;
+  overflow-x: auto;
+}
+
+.income-chart {
+  display: grid;
+  height:150px;
+  grid-template-rows: repeat(12, 10px);
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.income-month {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 58px;
+  align-items: center;
+  gap: 8px;
+}
+
+.income-month-value {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--app-text-secondary);
+  font-size: 9px;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.income-bar-track {
+  grid-column: 2;
+  grid-row: 1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--app-primary-soft);
+}
+
+.income-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--app-primary);
+  transition: width 180ms ease;
+}
+
+.income-month-label {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--app-text-secondary);
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--app-text-secondary);
+  padding: 40px 12px;
+}
+
 .income-table-container {
   overflow-x: auto;
 }
@@ -8,7 +105,8 @@
   text-align: left;
 }
 
-.income-table th, .income-table td {
+.income-table th,
+.income-table td {
   padding: 14px 16px;
   border-bottom: 1px solid var(--app-border);
 }
@@ -34,6 +132,8 @@
   border-bottom: 0;
 }
 
-.empty-cell {
-  text-align: center;
+@media (max-width: 900px) {
+  .report-layout {
+    grid-template-columns: 1fr;
+  }
 }

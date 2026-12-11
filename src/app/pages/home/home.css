@@ -16,6 +16,107 @@
   letter-spacing: .12em;
 }
 
+.member-home {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.member-hero {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  min-height: 210px;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--app-brand-dark);
+}
+
+.member-hero::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(9 22 47 / 78%), rgb(9 22 47 / 22%));
+  content: '';
+}
+
+.member-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.member-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.member-hero .eyebrow {
+  color: #c6d9ff;
+}
+
+.member-hero h2 {
+  margin: 0;
+  color: #fff;
+  font-family: Manrope, sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+}
+
+.member-hero-content > p:last-child {
+  margin: 8px 0 0;
+  color: #edf3ff;
+}
+
+.member-reservation .mat-mdc-card-content {
+  padding-top: 12px;
+}
+
+.reserved-activity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.reserved-activity + .reserved-activity {
+  border-top: 1px solid var(--app-border);
+}
+
+.reserved-activity-main {
+  display: grid;
+  gap: 6px;
+}
+
+.reserved-activity-main strong {
+  color: var(--app-text-primary);
+  font-size: 16px;
+}
+
+.reserved-activity-main span {
+  color: var(--app-text-secondary);
+  font-size: 13px;
+}
+
+.reservation-status {
+  padding: 6px 11px;
+  border-radius: 999px;
+  color: var(--app-success-text);
+  background: var(--app-success-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reservation-status--finished {
+  color: var(--app-error-text);
+  background: var(--app-error-surface);
+}
+
 .dashboard-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -137,8 +238,19 @@
 }
 
 @media (max-width: 620px) {
+  .member-home,
   .dashboard-panels {
     grid-template-columns: 1fr;
+  }
+
+  .member-hero {
+    min-height: 180px;
+    padding: 22px;
+  }
+
+  .reserved-activity {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .activity-heading { grid-template-columns: 1fr auto; }

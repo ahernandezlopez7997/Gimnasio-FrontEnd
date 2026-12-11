@@ -71,7 +71,7 @@ export class Cuotas {
   pay(): void {
     const id = Number(this.feeId());
     if (!Number.isInteger(id) || id < 1) {
-      this.error.set('Introduce un identificador de cuota válido.');
+      this.error.set('Introduce un Nº de cuota válido.');
       return;
     }
     this.showingHistory.set(false);
@@ -81,7 +81,7 @@ export class Cuotas {
   history(): void {
     const id = Number(this.memberId());
     if (!Number.isInteger(id) || id < 1) {
-      this.error.set('Introduce un identificador de socio válido.');
+      this.error.set('Introduce un Nº de socio válido.');
       return;
     }
     this.historyPage.set(0);

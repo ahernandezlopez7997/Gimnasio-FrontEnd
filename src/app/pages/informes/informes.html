@@ -1,23 +1,54 @@
 <header class="page-heading"><p class="eyebrow">ADMINISTRACIÓN</p>
   <h1>Informe de ingresos</h1>
-  <p>Ingresos mensuales agrupados por plan.</p></header>
+  <p>Evolución mensual de los ingresos totales del gimnasio.</p></header>
 @if (loading()) {
   <p role="status">Cargando informe…</p>
 }
 @if (error()) {
   <p class="api-error" role="alert">{{ error() }}</p>
 }
-<mat-card>
-  <mat-card-content>
-    <mat-form-field appearance="outline">
-      <mat-label>Año</mat-label>
-      <input matInput type="number" min="2000" [value]="year()" (input)="setYear($event)"></mat-form-field>
-  </mat-card-content>
-  <mat-card-actions>
-    <button mat-flat-button color="primary" type="button" (click)="loadReport()">Consultar informe</button>
-  </mat-card-actions>
-</mat-card>
-@if (report(); as rows) {
+<section class="report-layout">
+  <mat-card class="report-filter-card">
+    <mat-card-content>
+      <mat-form-field appearance="outline">
+        <mat-label>Año</mat-label>
+        <input matInput type="number" min="2000" [value]="year()" (input)="setYear($event)">
+      </mat-form-field>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="loadReport()">
+        Consultar informe
+      </button>
+    </mat-card-actions>
+  </mat-card>
+  @if (report(); as rows) {
+    <mat-card class="income-chart-card">
+      <mat-card-header>
+        <mat-card-title>Ingresos mensuales · {{ year() }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (hasIncome()) {
+          <div class="chart-scroll">
+            <div class="income-chart" role="list" aria-label="Ingresos por mes">
+              @for (month of rows; track month.label) {
+                <div class="income-month" role="listitem">
+                  <span class="income-month-value">{{ month.amountLabel }}</span>
+                  <div class="income-bar-track">
+                    <span class="income-bar" [style.width.%]="month.barHeight"></span>
+                  </div>
+                  <span class="income-month-label">{{ month.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="empty-cell">No hay ingresos registrados para este año.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
+@if (showDetails()) {
   <mat-card class="result-card">
     <mat-card-header>
       <mat-card-title>Ingresos por plan</mat-card-title>
@@ -26,14 +57,14 @@
       <div class="income-table-container">
         <table class="income-table">
           <thead>
-          <tr>
-            <th>Periodo</th>
-            <th>Plan</th>
-            <th>Ingresos</th>
-          </tr>
+            <tr>
+              <th>Periodo</th>
+              <th>Plan</th>
+              <th>Ingresos</th>
+            </tr>
           </thead>
           <tbody>
-            @for (row of rows; track $index) {
+            @for (row of detailRows(); track $index) {
               <tr>
                 <td>{{ row.period }}</td>
                 <td>{{ row.plan }}</td>
