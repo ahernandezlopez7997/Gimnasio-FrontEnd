@@ -20,21 +20,21 @@
           <mat-label>Nombre</mat-label>
           <input matInput [value]="filtroNombre()" (input)="actualizarFiltro('filtroNombre', $event)">
         </mat-form-field>
-
-        <button mat-flat-button color="primary" class="boton-buscar" type="submit">
-          Buscar socios
-        </button>
-        <button mat-stroked-button class="boton-reiniciar" type="button" (click)="reiniciarFiltros()">
-          Limpiar filtros
-        </button>
       </div>
 
-      <details class="filtros-adicionales">
+      <details class="filtros-adicionales" open>
         <summary>Más filtros <span>Plan, fecha de alta y estado</span></summary>
         <div class="filtros-adicionales-campos">
           <mat-form-field appearance="outline">
             <mat-label>Plan</mat-label>
-            <input matInput type="number" [value]="filtroIdPlan()" (input)="actualizarFiltro('filtroIdPlan', $event)">
+            <mat-select
+              placeholder="Selecciona un plan"
+              [value]="filtroIdPlan()"
+              (selectionChange)="actualizarPlanFiltro($event.value)"
+            >
+              <mat-option [value]="1">Básico</mat-option>
+              <mat-option [value]="2">Premium</mat-option>
+            </mat-select>
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -59,6 +59,14 @@
           </mat-form-field>
         </div>
       </details>
+      <div class="busqueda-acciones">
+        <button mat-flat-button color="primary" class="boton-buscar" type="submit">
+          Buscar socios
+        </button>
+        <button mat-flat-button color="primary" class="boton-reiniciar" type="button" (click)="reiniciarFiltros()">
+          Limpiar filtros
+        </button>
+      </div>
     </form>
   </mat-card-content>
 </mat-card>
@@ -96,9 +104,8 @@
         <mat-form-field appearance="outline">
           <mat-label>Plan</mat-label>
           <mat-select [value]="editPlanId()" (selectionChange)="seleccionarPlan($event.value)">
-            @for (plan of plans(); track plan.id) {
-              <mat-option [value]="plan.id">{{ plan.nombre }}</mat-option>
-            }
+            <mat-option [value]="1">Básico</mat-option>
+            <mat-option [value]="2">Premium</mat-option>
           </mat-select>
         </mat-form-field>
         <div class="actions">
@@ -157,12 +164,29 @@
         <ng-container matColumnDef="acciones">
           <th mat-header-cell *matHeaderCellDef>Acciones</th>
           <td mat-cell *matCellDef="let socio">
-            <button mat-button type="button" (click)="editar(socio)">Editar</button>
-            @if (role === 'ADMIN') {
-              <button mat-button type="button" (click)="cambiarEstado(socio)">
-                {{ socio['estado'] ? 'Desactivar' : 'Activar' }}
+            <div class="acciones-socio">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.aria-label]="'Editar socio ' + socio['dni']"
+                title="Editar socio"
+                (click)="editar(socio)"
+              >
+                <svg class="icono-editar" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                </svg>
               </button>
-            }
+              @if (role === 'ADMIN') {
+                <mat-slide-toggle
+                  [checked]="socio['estado'] === true"
+                  [class.estado-activo]="socio['estado'] === true"
+                  [class.estado-inactivo]="socio['estado'] !== true"
+                  [disabled]="loading()"
+                  [aria-label]="socio['estado'] ? 'Desactivar socio' : 'Activar socio'"
+                  (change)="cambiarEstado(socio, $event.checked)"
+                />
+              }
+            </div>
           </td>
         </ng-container>
 

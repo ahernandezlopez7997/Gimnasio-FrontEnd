@@ -1,12 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Paginado } from '../../models/paginado';
-import { Plan } from '../../models/plan';
 import { GymApiService } from '../../services/gym-api.service';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatTableModule } from '@angular/material/table';
@@ -21,6 +21,7 @@ import { errorMessage } from '../../utils/error-message';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatSlideToggleModule,
     MatDatepickerModule,
     MatTableModule,
   ],
@@ -32,14 +33,13 @@ import { errorMessage } from '../../utils/error-message';
 export class Socios implements OnInit {
   readonly filtroDni = signal('');
   readonly filtroNombre = signal('');
-  readonly filtroIdPlan = signal('');
+  readonly filtroIdPlan = signal<number | null>(null);
   readonly filtroFechaAlta = signal<Date | null>(null);
   readonly filtroEstado = signal('');
   readonly page = signal(0);
   readonly pageSize = signal(10);
   readonly columnasTabla = ['dni', 'nombre', 'telefono', 'matricula', 'estado', 'acciones'];
   readonly miembros = signal<Paginado<Record<string, unknown>> | null>(null);
-  readonly plans = signal<Plan[]>([]);
   readonly role: UserRole | undefined;
   readonly editingId = signal<number | null>(null);
   readonly editEmail = signal('');
@@ -58,16 +58,7 @@ export class Socios implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadPlans();
     this.cargarSocios();
-  }
-
-  private loadPlans(): void {
-    this.api.getPlanes().subscribe({
-      next: (plans) => this.plans.set(plans),
-      error: (error: unknown) =>
-        this.error.set(errorMessage(error, 'No se pudieron cargar los planes para editar.')),
-    });
   }
 
   cargarSocios(): void {
@@ -85,7 +76,7 @@ export class Socios implements OnInit {
         ].join('-')
       : '';
     const estado = this.filtroEstado();
-    const idPlan = this.filtroIdPlan().trim();
+    const idPlan = this.filtroIdPlan();
 
     this.api
       .getSocios({
@@ -93,7 +84,7 @@ export class Socios implements OnInit {
         ...(nombre ? { nombre } : {}),
         ...(fechaAlta ? { fechaAlta } : {}),
         ...(estado !== '' ? { estado: estado === 'true' } : {}),
-        ...(idPlan ? { idPlan: Number(idPlan) } : {}),
+        ...(idPlan !== null ? { idPlan } : {}),
         page: this.page(),
         size: this.pageSize(),
       })
@@ -118,10 +109,13 @@ export class Socios implements OnInit {
     this.cargarSocios();
   }
   actualizarFiltro(
-    campo: 'filtroDni' | 'filtroNombre' | 'filtroIdPlan' | 'filtroEstado',
+    campo: 'filtroDni' | 'filtroNombre' | 'filtroEstado',
     event: Event,
   ): void {
     this[campo].set((event.target as HTMLInputElement).value);
+  }
+  actualizarPlanFiltro(idPlan: number | null): void {
+    this.filtroIdPlan.set(idPlan);
   }
   actualizarFechaAlta(event: MatDatepickerInputEvent<Date>): void {
     this.filtroFechaAlta.set(event.value);
@@ -134,13 +128,26 @@ export class Socios implements OnInit {
       return;
     }
 
+    const planValue = socio['idPlan'] ?? socio['planId'];
+    const directPlanId = Number(planValue);
     const planNombre = socio['plan'];
-    const plan = this.plans().find((item) => item.nombre === planNombre);
+    const planNombreNormalizado =
+      typeof planNombre === 'string'
+        ? planNombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        : '';
+    const planId =
+      Number.isInteger(directPlanId) && directPlanId > 0
+        ? directPlanId
+        : planNombreNormalizado.includes('basico')
+          ? 1
+          : planNombreNormalizado.includes('premium')
+            ? 2
+            : null;
     this.editingId.set(id);
     this.editEmail.set(typeof socio['email'] === 'string' ? socio['email'] : '');
     this.editPhone.set(String(socio['telefono'] ?? ''));
     this.editPlate.set(typeof socio['matricula'] === 'string' ? socio['matricula'] : '');
-    this.editPlanId.set(plan?.id ?? null);
+    this.editPlanId.set(planId);
     this.error.set('');
     this.success.set('');
   }
@@ -193,26 +200,25 @@ export class Socios implements OnInit {
     this.error.set('');
     this.success.set('');
     this.api.modificarSocio(id, { email, telefono, matricula: matricula || null, idPlan }).subscribe({
-      next: () => {
-        this.success.set('Los datos del socio se han actualizado.');
-        this.editingId.set(null);
-      },
+      next: () => this.success.set('Los datos del socio se han actualizado.'),
       error: (error: unknown) => {
         this.loading.set(false);
         this.error.set(errorMessage(error, 'No se pudo actualizar el socio.'));
       },
       complete: () => {
+        this.editingId.set(null);
         this.loading.set(false);
         this.cargarSocios();
       },
     });
   }
 
-  cambiarEstado(socio: Record<string, unknown>): void {
+  cambiarEstado(socio: Record<string, unknown>, nuevoEstado: boolean): void {
     const id = Number(socio['id']);
     if (this.role !== 'ADMIN' || !Number.isInteger(id) || id < 1) return;
 
-    const nuevoEstado = socio['estado'] !== true;
+    const estadoAnterior = socio['estado'] === true;
+    socio['estado'] = nuevoEstado;
     this.loading.set(true);
     this.error.set('');
     this.success.set('');
@@ -220,6 +226,7 @@ export class Socios implements OnInit {
       next: () =>
         this.success.set(nuevoEstado ? 'El socio se ha activado.' : 'El socio se ha desactivado.'),
       error: (error: unknown) => {
+        socio['estado'] = estadoAnterior;
         this.loading.set(false);
         this.error.set(errorMessage(error, 'No se pudo cambiar el estado del socio.'));
       },
@@ -255,7 +262,7 @@ export class Socios implements OnInit {
   reiniciarFiltros(): void {
     this.filtroDni.set('');
     this.filtroNombre.set('');
-    this.filtroIdPlan.set('');
+    this.filtroIdPlan.set(null);
     this.filtroFechaAlta.set(null);
     this.filtroEstado.set('');
     this.page.set(0);
