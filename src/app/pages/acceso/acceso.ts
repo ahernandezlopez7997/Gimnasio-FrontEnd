@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -6,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { capacityFrom, occupancyFrom } from '../../models/display-data';
 import { GymApiService } from '../../services/gym-api.service';
+import { errorMessage } from '../../utils/error-message';
 
 @Component({
   imports: [MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule],
@@ -79,10 +79,6 @@ export class Acceso implements OnInit {
 
   private fail(error: unknown): void {
     this.loading.set(false);
-    this.error.set(
-      error instanceof HttpErrorResponse
-        ? `No se pudo completar la operación (${error.status}).`
-        : 'No se pudo completar la operación.',
-    );
+    this.error.set(errorMessage(error, 'No se pudo completar la operación.'));
   }
 }
