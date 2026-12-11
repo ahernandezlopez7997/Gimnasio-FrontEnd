@@ -63,6 +63,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/registro/registro').then((m) => m.Registro),
         data: { roles: staffRoles },
       },
+      { path: 'registro-personal', pathMatch: 'full', redirectTo: 'registro' },
       { path: '**', redirectTo: 'inicio' },
     ],
   },

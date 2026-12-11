@@ -23,8 +23,7 @@
   background:
     linear-gradient(90deg, rgb(15 31 60 / 87%), rgb(15 31 60 / 61%)),
     linear-gradient(0deg, rgb(10 26 52 / 36%), transparent 48%),
-    url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1800&q=85')
-      center / cover;
+    url('/assets/imagen-login.jpg') center / cover;
 }
 
 .brand {

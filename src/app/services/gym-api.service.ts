@@ -4,10 +4,25 @@ import { Observable } from 'rxjs';
 import { Actividad } from '../models/actividad';
 import { Paginado } from '../models/paginado';
 import { Plan } from '../models/plan';
+import { UserRole } from '../models/user-role';
+
+interface CreateStaffRequest {
+  nombre: string;
+  apellidos: string;
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+  rol: Exclude<UserRole, 'SOCIO'>;
+}
 
 @Injectable({ providedIn: 'root' })
 export class GymApiService {
   constructor(private readonly http: HttpClient) {}
+
+  crearUsuarioPersonal(body: CreateStaffRequest): Observable<void> {
+    return this.http.post<void>('/usuarios/registro', body);
+  }
 
   // Endpoints de lectura pública.
   getPlanes(filters: { nombre?: string; precio?: number } = {}): Observable<Plan[]> {
