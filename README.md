@@ -1,34 +1,38 @@
-# FitZone Frontend
+# FitZone
 
-Frontend para FitZone desarrollado con Angular standalone y Angular Material. La aplicación consume la API Spring Boot mediante `HttpClient`; los componentes de página usan servicios y no realizan peticiones HTTP directamente.
+Proyecto de 2.º de DAW para gestionar un gimnasio. La web está hecha con Angular y permite consultar actividades, gestionar socios y registrar accesos y cuotas.
 
-## Ejecutar en local
+[Repositorio del backend](https://github.com/ahernandezlopez7997/Proyecto-Gimnasio)
 
-1. Instala las dependencias con `npm install`.
-2. Inicia el backend en `http://localhost:8080`.
-3. Ejecuta `npm start` y abre `http://localhost:4200`.
+## Cómo arrancarlo
 
-En desarrollo, `proxy.conf.json` reenvía las rutas de la API al backend local. Para desplegar, configura la URL de la API en `src/environments/environment.ts` o un proxy inverso en el servidor.
+1. Clona este repositorio y el del backend en la misma carpeta.
+---
+2. Crea una base de datos en PostgreSQL y ejecuta `Script-gimnasio.sql` del backend sobre esa base.
+---
+3. Las variables del `application.properties` son las siguientes:
+   `DB_URL => jdbc:postgresql://localhost:5432/postgres`
+   `DB_USER => admin`
+   `DB_PASSWORD => 1234`
+   `DB_SCHEMA => gimnasio`
+   `JWT_SECRETO => CotKicqnIjuqaMYjgxdJ7QrO8nrgYxJd9goK6CrZZWh`
 
-## Organización
+   Aqui te muestro los mios, pero posiblemente tengas un usuario y contraseña diferentes si ya has creado la conexión, te escribo los mios principalmente por el token de seguridad.
+---
+4. Una vez hayas configurado las variables de entorno arranca el proyecto.
+---
+5. Arranca tambien el frontend.
 
-- `src/app/pages/`: pantallas independientes: inicio público, login, socios, accesos, cuotas, actividades, planes, cuenta e informes.
-- `src/app/components/`: componentes reutilizables, como el menú privado y los mensajes de carga/error.
-- `src/app/models/`: tipos TypeScript que describen los datos de la API.
-- `src/app/services/`: autenticación y comunicación HTTP.
-- `src/app/guards/`: control de sesión y rol para las rutas privadas.
-- `src/app/interceptors/`: envío automático del token Bearer y gestión de respuestas no autorizadas.
-- `src/app/utils/`: utilidades compartidas de la aplicación.
+Abre [http://localhost:4200](http://localhost:4200). El backend se ejecuta en el puerto 8080 y Angular se conecta a través de `proxy.conf.json`.
 
-Las rutas están en `src/app/app.routes.ts`. Cada pantalla se carga bajo demanda y declara los roles autorizados. El menú se genera a partir del rol guardado en la sesión; el backend sigue siendo quien aplica la autorización real.
+## Probar los roles
 
-## Angular Material
+Al importar `Script-gimnasio.sql` ya se cargan estas cuentas de prueba. El inicio de sesión pide el correo y la contraseña. Las contraseñas de las cuentas se facilitan por separado.
 
-Se utiliza el tema `azure-blue` y se importan los módulos Material que necesita cada componente standalone. No se usa Ionic: el proyecto es una aplicación web Angular.
-
-## Verificación
-
-- `npm run build`: compila la aplicación.
-- `npm test`: ejecuta las pruebas configuradas con Vitest.
-
-La comunicación real requiere que el backend esté ejecutándose y accesible a través del proxy.
+- Admin: `test.admin@fitzone.es`
+- Recepción: `recepcionv1@fitzone.es`
+- Socio: `socio.vip@fitzone.es`
+- Contraseña para todos: `pass1234`
+---
+### Nota:
+El socio creado es un socio con el plan Premium que le permite realizar las reservas de las actividades.
